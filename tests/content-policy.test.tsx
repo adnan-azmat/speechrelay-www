@@ -1,0 +1,53 @@
+import { describe, expect, it } from "vitest";
+import { renderToStaticMarkup } from "react-dom/server";
+import Page from "@/app/page";
+import { metadata } from "@/app/layout";
+import { textOf } from "./helpers/html";
+
+const pageHtml = renderToStaticMarkup(<Page />);
+// The rule applies to the text a visitor reads, so entities are decoded and
+// tags stripped before checking — markup-level escaping (&#x27;) is not copy.
+const siteCopy = [
+  String(metadata.title ?? ""),
+  String(metadata.description ?? ""),
+  textOf(pageHtml),
+].join("\n");
+
+// CLAUDE.md, "the content rule": this project never publishes an unmeasured
+// number, and makes no performance, accuracy, latency, capacity, speed, price
+// or comparison claim. These tests fail the build if site copy drifts; do not
+// weaken them to make copy pass — fix the copy.
+describe("content rule: no unmeasured numbers", () => {
+  it("contains no digits anywhere in the rendered page or metadata", () => {
+    expect(siteCopy).not.toMatch(/[0-9]/);
+  });
+
+  it("contains no performance, accuracy or comparison claim words", () => {
+    const forbidden = [
+      /real[-\s]?time/i,
+      /\bfast(er|est)?\b/i,
+      /\binstant/i,
+      /accura/i,
+      /latenc/i,
+      /guarantee/i,
+      /benchmark/i,
+      /best[-\s]in[-\s]class/i,
+      /world[-\s]class/i,
+      /\bcheaper\b|\blowest\b/i,
+    ];
+    for (const pattern of forbidden) {
+      expect(siteCopy, `matched forbidden pattern ${pattern}`).not.toMatch(
+        pattern,
+      );
+    }
+  });
+});
+
+describe("content rule: no third parties, no external network calls", () => {
+  it("embeds no scripts, images, stylesheets or absolute URLs", () => {
+    expect(pageHtml).not.toMatch(/<script/i);
+    expect(pageHtml).not.toMatch(/<img/i);
+    expect(pageHtml).not.toMatch(/<link/i);
+    expect(pageHtml).not.toMatch(/https?:\/\//);
+  });
+});
