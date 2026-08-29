@@ -88,6 +88,52 @@ describe("legal pages", () => {
     expect(terms).toMatch(/responsible for informing the people speaking/);
   });
 
+  it("includes the operator protections in the terms", () => {
+    const terms = legalCopy[1]!.text;
+    expect(terms).toContain("Limitation of liability");
+    expect(terms).toContain("Customer indemnity");
+    expect(terms).toContain("Prohibited use");
+    expect(terms).toContain("Suspension and termination");
+    expect(terms).toContain("non-refundable");
+    expect(terms).toContain("To the maximum extent permitted by law");
+    expect(terms).toContain("output is probabilistic");
+    expect(terms).toContain("Transcripts may contain errors");
+    expect(terms).toContain("Playground sessions are free");
+  });
+
+  it("notifies customers about incidents and new sub-processors", () => {
+    const notification =
+      "The current list is published on this site. Account holders will be notified before a new sub-processor begins processing customer content.";
+    for (const page of [legalCopy[0], legalCopy[2]]) {
+      expect(page!.text).toContain("without undue delay");
+      expect(page!.text).toContain(notification);
+    }
+  });
+
+  it("does not retain the former three-month liability cap", () => {
+    for (const page of legalCopy) {
+      expect(page.text).not.toContain("preceding 3 months");
+    }
+  });
+
+  it("states the effective date in every document", () => {
+    for (const page of legalCopy) {
+      expect(page.text).toContain("2026-08-30");
+    }
+  });
+
+  it("describes account information in the privacy policy", () => {
+    const privacy = legalCopy[0]!.text;
+    expect(privacy).toContain("email address");
+    expect(privacy).toContain("session cookie");
+    expect(privacy).toContain("operational logs");
+  });
+
+  it("does not claim storage isolation in the DPA", () => {
+    const dpa = legalCopy[2]!.text;
+    expect(dpa).not.toContain("Storage isolated per project");
+  });
+
   it("does not claim a certification", () => {
     const forbidden = [/\bSOC\b/i, /\bISO 27001\b/i, /\bHIPAA\b/i, /\bPCI\b/i];
     for (const page of legalCopy) {
