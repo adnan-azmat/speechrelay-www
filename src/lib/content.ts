@@ -9,7 +9,7 @@ export type Feature = {
 };
 
 export type FooterLink = {
-  href: "/privacy" | "/terms" | "/dpa";
+  href: "/privacy" | "/terms" | "/dpa" | "/pricing";
   label: string;
 };
 
@@ -29,6 +29,7 @@ export const FEATURES: readonly Feature[] = [
 ];
 
 export const FOOTER_LINKS: readonly FooterLink[] = [
+  { href: "/pricing", label: "Pricing" },
   { href: "/privacy", label: "Privacy Policy" },
   { href: "/terms", label: "Terms of Service" },
   { href: "/dpa", label: "Data Processing Addendum" },
