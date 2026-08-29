@@ -8,6 +8,11 @@ export type Feature = {
   body: string;
 };
 
+export type FooterLink = {
+  href: "/privacy" | "/terms" | "/dpa";
+  label: string;
+};
+
 export const FEATURES: readonly Feature[] = [
   {
     title: "Streaming transcription",
@@ -21,4 +26,10 @@ export const FEATURES: readonly Feature[] = [
     title: "Target-speaker transcription",
     body: "Given one voice to follow, SpeechRelay returns that speaker's words from a mix of voices.",
   },
+];
+
+export const FOOTER_LINKS: readonly FooterLink[] = [
+  { href: "/privacy", label: "Privacy Policy" },
+  { href: "/terms", label: "Terms of Service" },
+  { href: "/dpa", label: "Data Processing Addendum" },
 ];
