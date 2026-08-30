@@ -6,7 +6,8 @@ import { textOf } from "./helpers/html";
 const pricingText = textOf(renderToStaticMarkup(<PricingPage />));
 
 describe("pricing page", () => {
-  it("states the price in USD per audio-hour", () => {
+  it("states the planned price in USD per audio-hour", () => {
+    expect(pricingText).toMatch(/planned API price/i);
     expect(pricingText).toContain("$0.90");
     expect(pricingText).toContain("USD");
     expect(pricingText).toContain("audio-hour");
@@ -17,10 +18,22 @@ describe("pricing page", () => {
     expect(pricingText).toMatch(/not audio submitted/i);
   });
 
-  it("states the free playground limit and points to the API", () => {
+  it("states the free playground limit and the paid upgrade that is coming", () => {
     expect(pricingText).toMatch(/playground is free/i);
     expect(pricingText).toMatch(/2 speakers per recording/i);
-    expect(pricingText).toMatch(/for more speakers, use the API/i);
+    expect(pricingText).toMatch(/4-speaker sessions are coming/i);
+    expect(pricingText).toMatch(/paid upgrade/i);
+    expect(pricingText).toMatch(/not available yet/i);
+  });
+
+  it("states that the API is not open and offers the waitlist", () => {
+    expect(pricingText).toMatch(/API is not open yet/i);
+    expect(pricingText).toMatch(/join the waitlist/i);
+    expect(renderToStaticMarkup(<PricingPage />)).toContain('href="/waitlist"');
+  });
+
+  it("does not offer the API for use now", () => {
+    expect(pricingText).not.toMatch(/for more speakers, use the API/i);
   });
 
   it("contains only the permitted numbers", () => {
