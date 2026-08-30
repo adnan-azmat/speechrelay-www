@@ -30,8 +30,8 @@ export const PRIVACY_POLICY: LegalDocument = {
       type: "list",
       items: [
         "Audio and transcripts are stored in account history so users can review their past sessions in the web app.",
-        "Playground storage is on by default. Stored audio and transcripts are retained for 7 days and then deleted automatically.",
-        "API storage is off by default and may be enabled for each project. When enabled, stored audio and transcripts are retained for 30 days and then deleted automatically.",
+        "Playground storage is on by default. Stored audio and transcripts are retained for 24 hours and then deleted automatically.",
+        "API storage is off by default and may be enabled for each project. When enabled, stored audio and transcripts are retained for 7 days and then deleted automatically.",
         "Users can turn storage off and can delete their stored sessions at any time.",
       ],
     },
@@ -173,7 +173,7 @@ export const DATA_PROCESSING_ADDENDUM: LegalDocument = {
     { type: "heading", text: "Duration and deletion" },
     {
       type: "paragraph",
-      text: "Playground audio and transcripts are retained for 7 days when storage is on by default. API audio and transcripts are retained for 30 days only when storage is enabled for a project. Stored sessions may be deleted by users and may be deleted on request. At the end of the agreement, Speech Relay will delete stored content on request, subject to retained billing usage records. Data export is not currently offered.",
+      text: "Playground audio and transcripts are retained for 24 hours when storage is on by default. API audio and transcripts are retained for 7 days only when storage is enabled for a project. Stored sessions may be deleted by users and may be deleted on request. At the end of the agreement, Speech Relay will delete stored content on request, subject to retained billing usage records. Data export is not currently offered.",
     },
     { type: "heading", text: "Customer responsibilities" },
     {
