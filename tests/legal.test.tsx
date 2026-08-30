@@ -71,8 +71,8 @@ describe("legal pages", () => {
 
   it("states privacy retention, providers, no training, and no voice storage", () => {
     const privacy = legalCopy[0]!.text;
+    expect(privacy).toMatch(/24 hours/);
     expect(privacy).toMatch(/7 days/);
-    expect(privacy).toMatch(/30 days/);
     expect(privacy).toContain("Microsoft Azure");
     expect(privacy).toContain("Cloudflare");
     expect(privacy).toContain("Stripe");
