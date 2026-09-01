@@ -3,6 +3,7 @@ import { renderToStaticMarkup } from "react-dom/server";
 import DataProcessingAddendumPage from "@/app/dpa/page";
 import PrivacyPage from "@/app/privacy/page";
 import TermsPage from "@/app/terms/page";
+import { STORAGE_NOT_YET_AVAILABLE } from "@/lib/legal";
 import { textOf } from "./helpers/html";
 
 const pages = [
@@ -118,7 +119,68 @@ describe("legal pages", () => {
 
   it("states the effective date in every document", () => {
     for (const page of legalCopy) {
-      expect(page.text).toContain("2026-08-30");
+      expect(page.text).toContain("2026-09-01");
+    }
+  });
+
+  it("qualifies every document with the storage-not-yet-available notice", () => {
+    for (const page of legalCopy) {
+      expect(
+        page.text,
+        `${page.title} is missing the storage qualification`,
+      ).toContain(STORAGE_NOT_YET_AVAILABLE);
+    }
+  });
+
+  it("does not assert present-tense storage anywhere", () => {
+    const forbidden = [
+      /\bis stored\b/i,
+      /\bare stored\b/i,
+      /\bare retained\b/i,
+      /\bis retained\b/i,
+      /storage is on by default/i,
+      /can delete their stored sessions/i,
+    ];
+    for (const page of legalCopy) {
+      const withoutQualifier = page.text.replaceAll(
+        STORAGE_NOT_YET_AVAILABLE,
+        "",
+      );
+      const withoutBenignNegation = withoutQualifier
+        .replace(/no derived voiceprint is retained/gi, "")
+        .replace(/No audio or transcript is retained[^.]*\./gi, "");
+      for (const pattern of forbidden) {
+        let textToCheck = withoutBenignNegation;
+        if (pattern.source.toLowerCase().includes("storage is on by default")) {
+          textToCheck = textToCheck.replace(
+            /When session storage becomes available,\s*playground audio and transcripts will be retained for 24 hours when storage is on by default/gi,
+            "",
+          );
+        }
+        expect(textToCheck, `${page.title} matched ${pattern}`).not.toMatch(
+          pattern,
+        );
+      }
+    }
+  });
+
+  it("keeps the published retention durations for playground and API storage", () => {
+    for (const page of [legalCopy[0], legalCopy[2]]) {
+      expect(
+        page!.text,
+        `${page!.title} lost the 24-hour playground duration`,
+      ).toMatch(/retained for 24 hours/);
+      expect(page!.text, `${page!.title} lost the 7-day API duration`).toMatch(
+        /retained for 7 days/,
+      );
+    }
+  });
+
+  it("states the same effective date, 2026-09-01, in every document", () => {
+    for (const page of legalCopy) {
+      expect(page.text, `${page.title} effective date`).toContain(
+        "Effective date: 2026-09-01.",
+      );
     }
   });
 
