@@ -10,12 +10,15 @@ export type LegalDocument = {
   blocks: readonly LegalBlock[];
 };
 
+export const STORAGE_NOT_YET_AVAILABLE =
+  "Session storage, the retention periods described here, and the deletion controls described here are not yet available. Today no audio or transcript is stored at all.";
+
 export const PRIVACY_POLICY: LegalDocument = {
   title: "Privacy Policy",
   blocks: [
     {
       type: "paragraph",
-      text: "Effective date: 2026-08-30.",
+      text: "Effective date: 2026-09-01.",
     },
     {
       type: "paragraph",
@@ -24,15 +27,19 @@ export const PRIVACY_POLICY: LegalDocument = {
     { type: "heading", text: "Service and stored content" },
     {
       type: "paragraph",
+      text: STORAGE_NOT_YET_AVAILABLE,
+    },
+    {
+      type: "paragraph",
       text: "Speech Relay operates a streaming speech-to-text API and web playground with multi-talker and target-speaker modes.",
     },
     {
       type: "list",
       items: [
-        "Audio and transcripts are stored in account history so users can review their past sessions in the web app.",
-        "Playground storage is on by default. Stored audio and transcripts are retained for 24 hours and then deleted automatically.",
-        "API storage is off by default and may be enabled for each project. When enabled, stored audio and transcripts are retained for 7 days and then deleted automatically.",
-        "Users can turn storage off and can delete their stored sessions at any time.",
+        "When session storage becomes available, audio and transcripts will be stored in account history so users can review their past sessions in the web app.",
+        "When session storage becomes available, playground storage will be on by default. Stored audio and transcripts will be retained for 24 hours and then deleted automatically.",
+        "When session storage becomes available, API storage will be off by default and may be enabled for each project. When enabled, stored audio and transcripts will be retained for 7 days and then deleted automatically.",
+        "When session storage becomes available, users will be able to turn storage off and to delete their stored sessions at any time.",
       ],
     },
     { type: "heading", text: "Account and usage information" },
@@ -94,7 +101,7 @@ export const TERMS_OF_SERVICE: LegalDocument = {
   blocks: [
     {
       type: "paragraph",
-      text: "Effective date: 2026-08-30.",
+      text: "Effective date: 2026-09-01.",
     },
     { type: "heading", text: "The service" },
     {
@@ -119,7 +126,11 @@ export const TERMS_OF_SERVICE: LegalDocument = {
     { type: "heading", text: "Storage and deletion" },
     {
       type: "paragraph",
-      text: "Storage settings, retention, and deletion are described in the Privacy Policy. Users may turn storage off and delete stored sessions themselves. Billing usage records remain as described in the Privacy Policy.",
+      text: STORAGE_NOT_YET_AVAILABLE,
+    },
+    {
+      type: "paragraph",
+      text: "Storage settings, retention, and deletion are described in the Privacy Policy. When session storage becomes available, users may turn storage off and delete stored sessions themselves. Billing usage records remain as described in the Privacy Policy.",
     },
     { type: "heading", text: "Service provided as is" },
     {
@@ -159,7 +170,7 @@ export const DATA_PROCESSING_ADDENDUM: LegalDocument = {
   blocks: [
     {
       type: "paragraph",
-      text: "Effective date: 2026-08-30.",
+      text: "Effective date: 2026-09-01.",
     },
     {
       type: "paragraph",
@@ -168,12 +179,16 @@ export const DATA_PROCESSING_ADDENDUM: LegalDocument = {
     { type: "heading", text: "Processing scope and purpose" },
     {
       type: "paragraph",
-      text: "Speech Relay processes audio, transcripts, account identifiers, project identifiers, and usage identifiers to provide the streaming speech-to-text API and web playground, maintain account history where storage is enabled, and bill for audio processed.",
+      text: "Speech Relay processes audio, transcripts, account identifiers, project identifiers, and usage identifiers to provide the streaming speech-to-text API and web playground and to bill for audio processed. When session storage becomes available, audio and transcripts will also be processed to maintain account history where storage is enabled.",
     },
     { type: "heading", text: "Duration and deletion" },
     {
       type: "paragraph",
-      text: "Playground audio and transcripts are retained for 24 hours when storage is on by default. API audio and transcripts are retained for 7 days only when storage is enabled for a project. Stored sessions may be deleted by users and may be deleted on request. At the end of the agreement, Speech Relay will delete stored content on request, subject to retained billing usage records. Data export is not currently offered.",
+      text: STORAGE_NOT_YET_AVAILABLE,
+    },
+    {
+      type: "paragraph",
+      text: "When session storage becomes available, playground audio and transcripts will be retained for 24 hours when storage is on by default, and API audio and transcripts will be retained for 7 days only when storage is enabled for a project. Stored sessions may then be deleted by users and may be deleted on request. At the end of the agreement, Speech Relay will delete stored content on request, subject to retained billing usage records. Data export is not currently offered.",
     },
     { type: "heading", text: "Customer responsibilities" },
     {
