@@ -1,0 +1,21 @@
+{
+  "schema": 1,
+  "repo": {
+    "name": "speechrelay-www",
+    "role": "Marketing site for SpeechRelay: static Next.js app with no database, no auth and no network calls. Hardest invariant: never publish an unmeasured number."
+  },
+  "default_branch": "main",
+  "toolchain": {
+    "node": "24.3.0",
+    "package_manager": "pnpm@10.15.0"
+  },
+  "checks": {
+    "format": "pnpm format:check",
+    "lint": "pnpm lint",
+    "typecheck": "pnpm typecheck",
+    "test": "pnpm test",
+    "build": "pnpm build"
+  },
+  "central_queue": "https://github.com/adnan-azmat/speechrelay/issues",
+  "env": []
+}
