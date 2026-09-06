@@ -1,6 +1,7 @@
 import { execFileSync, spawnSync } from "node:child_process";
 import {
   chmodSync,
+  existsSync,
   mkdtempSync,
   mkdirSync,
   readFileSync,
@@ -46,7 +47,10 @@ interface Fixture {
   sha: string;
 }
 
-function makeFixture(): Fixture {
+function makeFixture(
+  checks?: Record<string, string>,
+  scripts?: Record<string, string>,
+): Fixture {
   const dir = mkdtempSync(path.join(tmpdir(), "sr-doctor-"));
   fixtureDirs.push(dir);
   gitIn(dir, "init", "-b", "main");
@@ -56,13 +60,22 @@ function makeFixture(): Fixture {
     path.join(dir, "scripts", "session-doctor.mjs"),
     readFileSync(DOCTOR),
   );
+  const manifest = JSON.parse(readFileSync(MANIFEST_PATH, "utf8")) as Record<
+    string,
+    unknown
+  >;
+  const pkg = JSON.parse(
+    readFileSync(path.join(REPO_ROOT, "package.json"), "utf8"),
+  ) as Record<string, unknown>;
+  if (checks) manifest.checks = checks;
+  if (scripts) pkg.scripts = scripts;
   writeFileSync(
     path.join(dir, ".speechrelay", "manifest.json"),
-    readFileSync(MANIFEST_PATH),
+    `${JSON.stringify(manifest, null, 2)}\n`,
   );
   writeFileSync(
     path.join(dir, "package.json"),
-    readFileSync(path.join(REPO_ROOT, "package.json")),
+    `${JSON.stringify(pkg, null, 2)}\n`,
   );
   writeFileSync(
     path.join(dir, ".speechrelay", "state", ".gitignore"),
@@ -102,7 +115,6 @@ function writeEvidence(
 interface RunOptions {
   env?: Record<string, string>;
   pathOverride?: string;
-  timeoutMs?: number;
 }
 
 function runDoctor(dir: string, args: string[], options: RunOptions = {}) {
@@ -119,7 +131,6 @@ function runDoctor(dir: string, args: string[], options: RunOptions = {}) {
     cwd: dir,
     encoding: "utf8",
     env,
-    timeout: options.timeoutMs,
   });
 }
 
@@ -255,7 +266,7 @@ describe("session doctor", () => {
     expect(report.overall).not.toBe("ok");
   });
 
-  it("reports unverifiable worktree enumeration as unknown, not success", () => {
+  it("reports unverifiable worktree enumeration as unknown, never success", () => {
     const fixture = makeFixture();
     writeEvidence(fixture.dir, fixture.sha);
     const bin = mkdtempSync(path.join(tmpdir(), "sr-doctor-bin-"));
@@ -263,25 +274,31 @@ describe("session doctor", () => {
     const gitPath = execFileSync("sh", ["-c", "command -v git"], {
       encoding: "utf8",
     }).trim();
-    const gitShim = path.join(bin, "git");
+    const pnpmPath = execFileSync("sh", ["-c", "command -v pnpm"], {
+      encoding: "utf8",
+    }).trim();
+    const gitWrapper = path.join(bin, "git");
     writeFileSync(
-      gitShim,
-      `#!/bin/sh\nif [ "$3" = "worktree" ] && [ "$4" = "list" ] && [ "$5" = "--porcelain" ]; then\n  exit 1\nfi\nexec ${JSON.stringify(gitPath)} "$@"\n`,
+      gitWrapper,
+      `#!/bin/sh
+if [ "$3" = "worktree" ] && [ "$4" = "list" ]; then
+  exit 1
+fi
+exec "${gitPath}" "$@"
+`,
     );
-    chmodSync(gitShim, 0o755);
+    chmodSync(gitWrapper, 0o755);
+    symlinkSync(process.execPath, path.join(bin, "node"));
+    symlinkSync(pnpmPath, path.join(bin, "pnpm"));
 
-    const res = runDoctor(fixture.dir, ["--json"], {
-      pathOverride: `${bin}:${process.env.PATH ?? ""}`,
-      timeoutMs: 5000,
-    });
-    expect(res.error).toBeUndefined();
+    const res = runDoctor(fixture.dir, ["--json"], { pathOverride: bin });
     expect(res.status).not.toBe(0);
     const report = JSON.parse(res.stdout) as {
       overall: string;
       sections: { worktrees: { status: string } };
     };
     expect(report.sections.worktrees.status).toBe("unknown");
-    expect(report.overall).not.toBe("ok");
+    expect(report.overall).toBe("unknown");
   });
 
   it("works fully offline (black-hole proxy) and contains no network APIs", () => {
@@ -358,5 +375,140 @@ describe("session doctor", () => {
     };
     expect(report.sections.evidence.status).toBe("unknown");
     expect(report.overall).not.toBe("ok");
+  });
+
+  it("does not write evidence without --write-evidence", () => {
+    const fixture = makeFixture({ ok: "pnpm ok" }, { ok: 'node -e ""' });
+    const evidenceDir = path.join(
+      fixture.dir,
+      ".speechrelay",
+      "state",
+      "evidence",
+    );
+    const res = runDoctor(fixture.dir, ["--json"]);
+    expect(res.status).not.toBe(0);
+    expect(existsSync(evidenceDir)).toBe(false);
+  });
+
+  it("writes a passing receipt that the reader accepts", () => {
+    const fixture = makeFixture({ ok: "pnpm ok" }, { ok: 'node -e ""' });
+    const res = runDoctor(fixture.dir, ["--write-evidence", "--json"]);
+    expect(res.status).toBe(0);
+    const receiptPath = path.join(
+      fixture.dir,
+      ".speechrelay",
+      "state",
+      "evidence",
+      `${fixture.sha}.json`,
+    );
+    expect(JSON.parse(readFileSync(receiptPath, "utf8"))).toEqual({
+      schema: 1,
+      sha: fixture.sha,
+      checks: { ok: "pass" },
+    });
+    const reread = runDoctor(fixture.dir, ["--json"]);
+    expect(reread.status).toBe(0);
+    expect(JSON.parse(reread.stdout).sections.evidence.status).toBe("ok");
+  });
+
+  it("refuses a dirty tree and writes no receipt", () => {
+    const fixture = makeFixture({ ok: "pnpm ok" }, { ok: 'node -e ""' });
+    writeFileSync(path.join(fixture.dir, "untracked.txt"), "dirty\n");
+    const res = runDoctor(fixture.dir, ["--write-evidence", "--json"]);
+    expect(res.status).not.toBe(0);
+    expect(res.stderr).toContain("tree is dirty");
+    expect(
+      existsSync(
+        path.join(
+          fixture.dir,
+          ".speechrelay",
+          "state",
+          "evidence",
+          `${fixture.sha}.json`,
+        ),
+      ),
+    ).toBe(false);
+  });
+
+  it("records a failing check and exits non-zero", () => {
+    const fixture = makeFixture(
+      { bad: "pnpm bad" },
+      { bad: 'node -e "process.exit(1)"' },
+    );
+    const res = runDoctor(fixture.dir, ["--write-evidence", "--json"]);
+    expect(res.status).not.toBe(0);
+    const receipt = JSON.parse(
+      readFileSync(
+        path.join(
+          fixture.dir,
+          ".speechrelay",
+          "state",
+          "evidence",
+          `${fixture.sha}.json`,
+        ),
+        "utf8",
+      ),
+    );
+    expect(receipt.checks).toEqual({ bad: "fail" });
+  });
+
+  it("records no command text, output, or environment value", () => {
+    const fixture = makeFixture(
+      { noisy: "pnpm noisy" },
+      {
+        noisy: `node -e "console.log('${SENTINEL}'); console.error('${SENTINEL}')"`,
+      },
+    );
+    const res = runDoctor(fixture.dir, ["--write-evidence", "--json"], {
+      env: { SR_DOCTOR_RECEIPT_TEST: SENTINEL },
+    });
+    expect(res.status).toBe(0);
+    const receipt = JSON.parse(
+      readFileSync(
+        path.join(
+          fixture.dir,
+          ".speechrelay",
+          "state",
+          "evidence",
+          `${fixture.sha}.json`,
+        ),
+        "utf8",
+      ),
+    );
+    const serialized = JSON.stringify(receipt);
+    expect(serialized).not.toContain(SENTINEL);
+    expect(serialized).not.toContain("pnpm noisy");
+    expect(Object.keys(receipt).sort()).toEqual(["checks", "schema", "sha"]);
+  });
+
+  it("reports a receipt for a previous commit as stale", () => {
+    const fixture = makeFixture({ ok: "pnpm ok" }, { ok: 'node -e ""' });
+    expect(runDoctor(fixture.dir, ["--write-evidence", "--json"]).status).toBe(
+      0,
+    );
+    writeFileSync(path.join(fixture.dir, "README.md"), "# newer fixture\n");
+    gitIn(fixture.dir, "add", "README.md");
+    gitIn(fixture.dir, "commit", "-m", "newer fixture");
+    const res = runDoctor(fixture.dir, ["--json"]);
+    expect(res.status).not.toBe(0);
+    expect(JSON.parse(res.stdout).sections.evidence.status).toBe("stale");
+  });
+
+  it("reports a truncated receipt as unknown without throwing", () => {
+    const fixture = makeFixture({ ok: "pnpm ok" }, { ok: 'node -e ""' });
+    const evidenceDir = path.join(
+      fixture.dir,
+      ".speechrelay",
+      "state",
+      "evidence",
+    );
+    mkdirSync(evidenceDir, { recursive: true });
+    writeFileSync(
+      path.join(evidenceDir, "truncated.json"),
+      '{"schema": 1, "sha"',
+    );
+    const res = runDoctor(fixture.dir, ["--json"]);
+    expect(res.status).not.toBe(0);
+    expect(JSON.parse(res.stdout).sections.evidence.status).toBe("unknown");
   });
 });
