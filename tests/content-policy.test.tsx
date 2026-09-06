@@ -48,10 +48,22 @@ describe("content rule: no unmeasured numbers", () => {
 });
 
 describe("content rule: no third parties, no external network calls", () => {
-  it("embeds no scripts, images, stylesheets or absolute URLs", () => {
+  // The rule this guards is "no third parties, no external network calls" --
+  // not "no absolute URLs". The shared header links the five SpeechRelay
+  // surfaces together (#100), and those are our own origins, reached only when
+  // a reader clicks. Assert the ORIGIN rather than pinning an exact link list,
+  // which would go stale on every navigation change and invite someone to
+  // paste the new list in rather than think about it.
+  const SPEECHRELAY_ORIGIN = /^https:\/\/(?:[a-z]+\.)?speechrelay\.online$/;
+
+  it("embeds no scripts, images or stylesheets, and links only to SpeechRelay surfaces", () => {
     expect(pageHtml).not.toMatch(/<script/i);
     expect(pageHtml).not.toMatch(/<img/i);
     expect(pageHtml).not.toMatch(/<link/i);
-    expect(pageHtml).not.toMatch(/https?:\/\//);
+    for (const url of pageHtml.match(/https?:\/\/[^"'<\s]+/g) ?? []) {
+      expect(url, "page references a non-SpeechRelay origin").toMatch(
+        SPEECHRELAY_ORIGIN,
+      );
+    }
   });
 });

@@ -6,9 +6,11 @@ auto-deploys on push to `main`, so a change here is a live publication.
 `/privacy`, `/terms` and `/dpa` are the published legal documents and are
 reachable today.
 
-The site still has **no design system** -- there are no stylesheets, and the
-pages are unstyled HTML. That is tracked in #100, along with the shared
-navigation the five sites do not yet have.
+The site uses the shared design system in `src/design/`, together with the
+shared header and footer that link the five public surfaces together (#100).
+That directory is the canonical copy; `speechrelay-docs` and
+`speechrelay-status` carry byte-identical copies of it. Read
+`src/design/README.md` before changing anything in it.
 
 The placeholder page describes only what the product does — streaming
 multi-talker and target-speaker transcription. This site publishes no

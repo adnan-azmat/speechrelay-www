@@ -6,7 +6,7 @@ export default function TermsPage() {
 
 function LegalPage({ document }: { document: LegalDocument }) {
   return (
-    <main>
+    <div>
       <h1>{document.title}</h1>
       {document.blocks.map((block, index) => {
         if (block.type === "heading") {
@@ -23,6 +23,6 @@ function LegalPage({ document }: { document: LegalDocument }) {
           </ul>
         );
       })}
-    </main>
+    </div>
   );
 }

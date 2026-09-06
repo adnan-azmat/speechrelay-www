@@ -1,6 +1,6 @@
 export default function WaitlistPage() {
   return (
-    <main>
+    <div>
       <h1>API waitlist</h1>
       <p>The API is not open yet. Access is opening gradually.</p>
       <p>
@@ -10,6 +10,6 @@ export default function WaitlistPage() {
         The way to join is not available on this site yet. This page will
         explain how to join when it is ready.
       </p>
-    </main>
+    </div>
   );
 }

@@ -3,7 +3,7 @@ import Link from "next/link";
 
 export default function PricingPage() {
   return (
-    <main>
+    <div>
       <h1>{PRICING.title}</h1>
       {PRICING.blocks.map((block) => (
         <p key={block.text}>{block.text}</p>
@@ -11,6 +11,6 @@ export default function PricingPage() {
       <p>
         <Link href="/waitlist">Join the API waitlist</Link>
       </p>
-    </main>
+    </div>
   );
 }

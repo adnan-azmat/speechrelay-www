@@ -1,10 +1,22 @@
 import { describe, expect, it } from "vitest";
 import { renderToStaticMarkup } from "react-dom/server";
 import Page from "@/app/page";
+import RootLayout from "@/app/layout";
 import { FEATURES } from "@/lib/content";
 import { textOf } from "./helpers/html";
 
 describe("landing page", () => {
+  it("uses the shared header in the application layout", () => {
+    const html = renderToStaticMarkup(
+      <RootLayout>
+        <h1>Page</h1>
+      </RootLayout>,
+    );
+    expect(html).toContain('aria-label="Site"');
+    expect(html).toContain('href="#main"');
+    expect(html).toContain('<main id="main">');
+  });
+
   it("renders the product name, heading and what-it-does section", () => {
     const html = renderToStaticMarkup(<Page />);
     expect(html).toContain("SpeechRelay");
