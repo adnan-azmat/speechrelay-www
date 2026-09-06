@@ -1,8 +1,14 @@
 # speechrelay-www
 
-The marketing site for SpeechRelay, the streaming speech-AI API. This repo is
-currently a **scaffold**: a Next.js App Router skeleton with a placeholder
-landing page. There is no design, no real content, and no deployment yet.
+The marketing site for SpeechRelay, the streaming speech-AI API. It is
+**deployed and public**: Vercel serves it at `www.speechrelay.online` and
+auto-deploys on push to `main`, so a change here is a live publication.
+`/privacy`, `/terms` and `/dpa` are the published legal documents and are
+reachable today.
+
+The site still has **no design system** -- there are no stylesheets, and the
+pages are unstyled HTML. That is tracked in #100, along with the shared
+navigation the five sites do not yet have.
 
 The placeholder page describes only what the product does — streaming
 multi-talker and target-speaker transcription. This site publishes no
