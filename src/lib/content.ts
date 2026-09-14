@@ -1,5 +1,5 @@
 // All site copy lives here, in one place, so the content rule
-// (CLAUDE.md: no unmeasured numbers, no claims) can be reviewed and
+// (AGENTS.md: no unmeasured numbers, no claims) can be reviewed and
 // tested against a single source. Next.js page modules may only export
 // well-known members (default, metadata, ...), so copy cannot live in
 // the page file itself.

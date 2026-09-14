@@ -17,7 +17,7 @@ const siteCopy = [
   textOf(pageHtml),
 ].join("\n");
 
-// CLAUDE.md, "the content rule": this project never publishes an unmeasured
+// AGENTS.md, "the content rule": this project never publishes an unmeasured
 // number, and makes no performance, accuracy, latency, capacity, speed, price
 // or comparison claim. These tests fail the build if site copy drifts; do not
 // weaken them to make copy pass — fix the copy.

@@ -32,7 +32,7 @@ Work through the diff (`git diff`, `git diff --stat`, `git status`) and answer:
    metadata, or a test that was pinning real behaviour? Did it weaken
    `tests/content-policy.test.tsx` to make copy pass? A weakened content test
    is blocking — fix the copy, not the test.
-4. **Invariants.** Does it touch any hard invariant in `CLAUDE.md` — the
+4. **Invariants.** Does it touch any hard invariant in `AGENTS.md` — the
    content rule, the no-third-parties rule, exact dependency pins, or the
    no-state rule (a marketing scaffold with no database, auth, or Azure)?
 5. **Tests.** Does a new test actually fail without the change? Would it still
@@ -42,7 +42,7 @@ Work through the diff (`git diff`, `git diff --stat`, `git status`) and answer:
 6. **Acceptance criteria — genuinely met?** Quote each criterion and say met /
    partially met / not met, with the evidence. "Tests pass" is not evidence
    that a criterion is met.
-7. **Docs.** Did the change make `CLAUDE.md` or `README.md` stale without
+7. **Docs.** Did the change make `AGENTS.md` or `README.md` stale without
    updating them?
 
 ## You must NOT
@@ -55,6 +55,6 @@ Work through the diff (`git diff`, `git diff --stat`, `git status`) and answer:
 
 ## Authoritative files
 
-`CLAUDE.md` (the content rule lives here) · `tests/content-policy.test.tsx`
+`AGENTS.md` (the content rule lives here) · `tests/content-policy.test.tsx`
 for what is currently enforced · `src/app/` for what actually renders ·
 `package.json` and `pnpm-lock.yaml` for exact pins.

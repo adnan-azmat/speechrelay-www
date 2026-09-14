@@ -15,7 +15,7 @@ That directory is the canonical copy; `speechrelay-docs` and
 The placeholder page describes only what the product does — streaming
 multi-talker and target-speaker transcription. This site publishes no
 unmeasured numbers, runs no analytics or trackers, loads no third-party
-scripts, and makes no external network calls. See `CLAUDE.md` for the full
+scripts, and makes no external network calls. See `AGENTS.md` for the full
 content rule.
 
 ## Prerequisites
