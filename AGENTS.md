@@ -110,8 +110,12 @@ every absolute URL.
 4. **This is a static site.** No database, no auth, no Azure, no environment
    variables, no server-side state. If a change needs any of those, the change
    is wrong for this repository.
-5. **`src/design/` is vendored byte-for-byte across the five front ends.** Read
-   `src/design/README.md` before changing anything in it.
+5. **This repository is the supplier of the shared front-end files.** The other
+   four front ends copy `src/design/` and `scripts/session-doctor.mjs`,
+   `scripts/check-text-hygiene.mjs` and `scripts/vendor-pin.mjs` from a
+   committed revision of this repository. After changing any of them, run
+   `node scripts/vendor-pin.mjs rehash`, commit here, and only then update the
+   consumers. Read `src/design/README.md` before changing the design system.
 
 ## Repo layout
 
