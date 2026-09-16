@@ -7,7 +7,8 @@ import "@/design/base.css";
 
 export const metadata: Metadata = {
   title: "SpeechRelay",
-  description: "Streaming multi-talker and target-speaker transcription.",
+  description:
+    "Streaming multi-talker transcription, with target-speaker transcription planned.",
 };
 
 export default function RootLayout({

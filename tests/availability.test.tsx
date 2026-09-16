@@ -1,0 +1,52 @@
+import { describe, expect, it } from "vitest";
+import { renderToStaticMarkup } from "react-dom/server";
+import Page from "@/app/page";
+import { FEATURES, PLAYGROUND_CTA } from "@/lib/content";
+import { textOf } from "./helpers/html";
+
+// The homepage used to present target-speaker transcription beside streaming
+// and multi-talker as if all three worked today. Only the free playground is
+// usable, it signs the visitor in, runs with limited availability, and takes
+// recordings of up to two speakers. Pin the distinction so a copy edit cannot
+// quietly drop it (#32).
+const html = renderToStaticMarkup(<Page />);
+const text = textOf(html);
+const lower = text.toLowerCase();
+
+const feature = (title: string) =>
+  FEATURES.find((entry) => entry.title === title);
+
+describe("home page availability", () => {
+  it("makes the free playground the action available today", () => {
+    expect(html).toContain(`href="${PLAYGROUND_CTA.href}"`);
+    expect(text).toContain(PLAYGROUND_CTA.label);
+    expect(lower).toContain("free playground");
+  });
+
+  it("states the sign-in and limited availability before sending a visitor there", () => {
+    expect(lower).toContain("sign-in");
+    expect(lower).toContain("limited availability");
+  });
+
+  it("marks target-speaker transcription as planned, not available", () => {
+    expect(feature("Target-speaker transcription")?.availability).toMatch(
+      /not available/i,
+    );
+  });
+
+  it("states the playground speaker limit in words, not digits", () => {
+    expect(feature("Multi-talker transcription")?.availability).toMatch(
+      /two speakers/i,
+    );
+  });
+
+  it("marks every feature with an availability, so none reads as open", () => {
+    for (const entry of FEATURES) {
+      expect(entry.availability, entry.title).not.toBe("");
+    }
+  });
+
+  it("offers the API waitlist", () => {
+    expect(html).toContain('href="/waitlist"');
+  });
+});
