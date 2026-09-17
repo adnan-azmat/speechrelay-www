@@ -1,5 +1,9 @@
+import type { Metadata } from "next";
+import { pageTitle } from "@/lib/page-title";
 import { PRICING } from "@/lib/pricing";
 import Link from "next/link";
+
+export const metadata: Metadata = { title: pageTitle(PRICING.title) };
 
 export default function PricingPage() {
   return (

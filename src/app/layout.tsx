@@ -1,12 +1,13 @@
 import type { Metadata } from "next";
 import type { ReactNode } from "react";
 import { FOOTER_LINKS } from "@/lib/content";
+import { SITE_TITLE } from "@/lib/page-title";
 import { SiteFooter, SiteHeader } from "@/design/site-chrome";
 import "@/design/tokens.css";
 import "@/design/base.css";
 
 export const metadata: Metadata = {
-  title: "SpeechRelay",
+  title: SITE_TITLE,
   description:
     "Streaming multi-talker transcription, with target-speaker transcription planned.",
 };

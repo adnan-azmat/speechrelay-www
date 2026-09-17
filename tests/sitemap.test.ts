@@ -1,19 +1,7 @@
-import { readdirSync } from "node:fs";
-import { fileURLToPath } from "node:url";
 import { describe, expect, it } from "vitest";
 import robots from "@/app/robots";
 import sitemap from "@/app/sitemap";
-
-// Every page.tsx under src/app, as a route path.
-function appRoutes(): string[] {
-  const app = fileURLToPath(new URL("../src/app/", import.meta.url));
-  return readdirSync(app, { recursive: true, encoding: "utf8" })
-    .filter((file) => file.replaceAll("\\", "/").endsWith("page.tsx"))
-    .map(
-      (file) => "/" + file.replaceAll("\\", "/").replace(/\/?page\.tsx$/, ""),
-    )
-    .sort();
-}
+import { appRoutes } from "./helpers/app-routes";
 
 describe("sitemap and robots.txt", () => {
   it("lists every page in the app, and only those, on the canonical host", () => {

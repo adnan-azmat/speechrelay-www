@@ -1,7 +1,14 @@
+import type { Metadata } from "next";
+import { pageTitle } from "@/lib/page-title";
+
+const TITLE = "API waitlist";
+
+export const metadata: Metadata = { title: pageTitle(TITLE) };
+
 export default function WaitlistPage() {
   return (
     <div>
-      <h1>API waitlist</h1>
+      <h1>{TITLE}</h1>
       <p>The API is not open yet. Access is opening gradually.</p>
       <p>
         Joining the waitlist is for people who want API access when it opens.
