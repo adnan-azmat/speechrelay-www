@@ -21,7 +21,7 @@ export type FooterLink = {
 export const PLAYGROUND_CTA = {
   label: "Open the free playground",
   href: "https://play.speechrelay.online",
-  note: "The playground is free and needs a sign-in. It has limited availability, so a session may wait or be refused.",
+  note: "The playground is free and needs a sign-in. It has limited availability, so a session may be refused.",
 } as const;
 
 export const FEATURES: readonly Feature[] = [

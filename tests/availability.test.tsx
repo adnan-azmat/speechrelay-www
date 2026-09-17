@@ -28,6 +28,11 @@ describe("home page availability", () => {
     expect(lower).toContain("limited availability");
   });
 
+  it("promises no wait, queue or timeframe the playground cannot keep (#139)", () => {
+    expect(lower).toContain("may be refused");
+    expect(lower).not.toMatch(/\bwait\b|\bqueue|few minutes|shortly|\bsoon\b/);
+  });
+
   it("marks target-speaker transcription as planned, not available", () => {
     expect(feature("Target-speaker transcription")?.availability).toMatch(
       /not available/i,
