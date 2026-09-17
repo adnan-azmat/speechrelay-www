@@ -92,8 +92,10 @@ owner-decided figures (the planned price, retention durations) from
 a test to make copy pass; fix the copy.
 
 **No analytics, no trackers, no third-party scripts, no external network calls
-of any kind.** No `<script src>`, no CDN stylesheets, no fetched fonts, no
+of any kind.** No `<script src>`, no CDN stylesheets, no third-party fonts, no
 remote images, no `next/font/google`, no `next/script` with an external source.
+A self-hosted open-licence typeface committed to the repository and served from
+this origin is allowed (owner, 2026-09-18, `dicon_serve/docs/DECISIONS.md`).
 A page load must not touch anything but the origin that served it. Links to our
 own sibling sites are allowed; the content-policy test asserts the origin of
 every absolute URL.
