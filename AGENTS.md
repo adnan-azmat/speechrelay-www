@@ -70,7 +70,7 @@ test and build, plus text hygiene on changed files, on every push.
   is stale. The opt-in producer is `node scripts/session-doctor.mjs
 --write-evidence`; it refuses a dirty tree and writes per-checkout local
   evidence only. The core repository uses a different layout on purpose; the
-  mapping is in `dicon_serve/docs/DELEGATION.md`.
+  mapping is in `docs/DELEGATION.md` in the workspace repository.
 
 **Playwright is deliberately not in this repository.** The pages are static
 server components rendered with `react-dom/server` in the tests; this is a
@@ -143,18 +143,20 @@ every absolute URL.
   Stage explicit paths, always.
 - No cloud mutations, nothing that costs money.
 
-**Session start and end.** Start: run `pnpm doctor`, read the central issue
-queue, pick a `status:ready` issue, say which one you are taking. End: update the
-issue and, when the issue needs one, the check receipt — **not** a hand-written
-prose prompt.
+**Session start and end.** Sessions run from the workspace folder and follow
+its session cycle: `../AGENTS.md` from a standard checkout, or
+<https://github.com/adnan-azmat/speechrelay-workspace/blob/main/AGENTS.md>.
+An agent given a single task in this repository without that cycle runs
+`pnpm doctor` first, and at the end updates the issue and, when the issue needs
+one, the check receipt.
 
 ## Delegating to other CLI models
 
 The orchestrator investigates, decides, reviews, verifies and commits; delegated
 lanes type in isolated worktrees and never commit. Routing, launch commands and
-lane rules for all six repositories live in one file in the core repository:
-`../dicon_serve/docs/DELEGATION.md` from a standard checkout, or
-<https://github.com/adnan-azmat/speechrelay/blob/main/docs/DELEGATION.md>. If
+lane rules for all six repositories live in one file in the workspace repository:
+`../docs/DELEGATION.md` from a standard checkout, or
+<https://github.com/adnan-azmat/speechrelay-workspace/blob/main/docs/DELEGATION.md>. If
 you cannot read it, do not guess model names or flags, and do not launch lanes;
 the rules in this file still apply.
 
@@ -179,6 +181,23 @@ read-only) and `.claude/settings.json` (tool allow and deny lists).
   narrow, and do not restate what another test or a framework guarantee already
   covers. Code and tests are concise, correct, clean and easy to read, with no
   bloat.
+
+## Traps
+
+**`tests/content-policy.test.tsx` forbids any digit in rendered home copy and metadata.**
+Write "two speakers", never "2". Docs allows protocol numbers, so copy that passes there can fail here.
+
+**Keep availability in `FEATURES` data, pinned by `tests/availability.test.tsx`.**
+A CTA to a sibling SpeechRelay origin passes the content policy (it checks origins); the limit itself must stay in words.
+
+**`src/lib/legal.ts` is live on `/privacy`, `/terms` and `/dpa`, and a push publishes it.**
+Its 24-hour / 7-day durations are deliberately stale until #99's final commit; wording changes need the owner's approval.
+
+**This repository supplies `src/design/` to the other four front ends.**
+After changing a file here run `node scripts/vendor-pin.mjs rehash`, commit, then `update --supplier ../speechrelay-www` in every consumer.
+
+**`pnpm lint` can exceed a 120 s command timeout under login-node load.**
+It finished clean with a longer budget; rerun before calling it a failure.
 
 <!-- BEGIN:nextjs-agent-rules -->
 
