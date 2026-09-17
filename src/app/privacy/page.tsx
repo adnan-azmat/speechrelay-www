@@ -1,8 +1,12 @@
 import type { Metadata } from "next";
+import { DESCRIPTIONS } from "@/lib/descriptions";
 import { PRIVACY_POLICY, type LegalDocument } from "@/lib/legal";
 import { pageTitle } from "@/lib/page-title";
 
-export const metadata: Metadata = { title: pageTitle(PRIVACY_POLICY.title) };
+export const metadata: Metadata = {
+  title: pageTitle(PRIVACY_POLICY.title),
+  description: DESCRIPTIONS["/privacy"],
+};
 
 export default function PrivacyPage() {
   return <LegalPage document={PRIVACY_POLICY} />;

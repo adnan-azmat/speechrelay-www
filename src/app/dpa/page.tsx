@@ -1,9 +1,11 @@
 import type { Metadata } from "next";
+import { DESCRIPTIONS } from "@/lib/descriptions";
 import { DATA_PROCESSING_ADDENDUM, type LegalDocument } from "@/lib/legal";
 import { pageTitle } from "@/lib/page-title";
 
 export const metadata: Metadata = {
   title: pageTitle(DATA_PROCESSING_ADDENDUM.title),
+  description: DESCRIPTIONS["/dpa"],
 };
 
 export default function DataProcessingAddendumPage() {

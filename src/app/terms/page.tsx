@@ -1,8 +1,12 @@
 import type { Metadata } from "next";
+import { DESCRIPTIONS } from "@/lib/descriptions";
 import { TERMS_OF_SERVICE, type LegalDocument } from "@/lib/legal";
 import { pageTitle } from "@/lib/page-title";
 
-export const metadata: Metadata = { title: pageTitle(TERMS_OF_SERVICE.title) };
+export const metadata: Metadata = {
+  title: pageTitle(TERMS_OF_SERVICE.title),
+  description: DESCRIPTIONS["/terms"],
+};
 
 export default function TermsPage() {
   return <LegalPage document={TERMS_OF_SERVICE} />;

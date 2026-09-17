@@ -1,9 +1,13 @@
 import type { Metadata } from "next";
+import { DESCRIPTIONS } from "@/lib/descriptions";
 import { pageTitle } from "@/lib/page-title";
 
 const TITLE = "API waitlist";
 
-export const metadata: Metadata = { title: pageTitle(TITLE) };
+export const metadata: Metadata = {
+  title: pageTitle(TITLE),
+  description: DESCRIPTIONS["/waitlist"],
+};
 
 export default function WaitlistPage() {
   return (
