@@ -199,6 +199,9 @@ After changing a file here run `node scripts/vendor-pin.mjs rehash`, commit, the
 **`pnpm lint` can exceed a 120 s command timeout under login-node load.**
 It finished clean with a longer budget; rerun before calling it a failure.
 
+**Pages export their full title from `pageTitle()`; the root layout has no `title.template`.**
+A template would append the site name a second time, and `tests/titles.test.ts` reads each page's `metadata.title` as the rendered title (#128).
+
 <!-- BEGIN:nextjs-agent-rules -->
 
 # This is NOT the Next.js you know
