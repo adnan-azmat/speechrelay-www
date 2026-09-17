@@ -118,6 +118,12 @@ every absolute URL.
    committed revision of this repository. After changing any of them, run
    `node scripts/vendor-pin.mjs rehash`, commit here, and only then update the
    consumers. Read `src/design/README.md` before changing the design system.
+6. **Read `src/design/DESIGN_PRINCIPLES.md` before any front-end work here.**
+   It is the standard every UI or UX change is reviewed against — the hard
+   invariants, typography, colour, spacing, motion, interface writing and the
+   accessibility floor — and it is required, not background reading. It is part
+   of the vendored design system, so it is changed here and re-pinned in the
+   consumers like any other file in `src/design/`.
 
 ## Repo layout
 
