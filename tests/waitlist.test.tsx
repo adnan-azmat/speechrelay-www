@@ -6,8 +6,8 @@ import { textOf } from "./helpers/html";
 const waitlistText = textOf(renderToStaticMarkup(<WaitlistPage />));
 
 describe("waitlist page", () => {
-  it("states that API access is not open and opening gradually", () => {
-    expect(waitlistText).toMatch(/API is not open yet/i);
+  it("uses the shared not-open vocabulary and says access is opening gradually", () => {
+    expect(waitlistText).toMatch(/Not open yet/i);
     expect(waitlistText).toMatch(/access is opening gradually/i);
   });
 

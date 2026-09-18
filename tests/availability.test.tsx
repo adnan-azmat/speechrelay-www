@@ -1,7 +1,7 @@
 import { describe, expect, it } from "vitest";
 import { renderToStaticMarkup } from "react-dom/server";
 import Page from "@/app/page";
-import { FEATURES, PLAYGROUND_CTA } from "@/lib/content";
+import { AVAILABILITY, FEATURES, PLAYGROUND_CTA } from "@/lib/content";
 import { textOf } from "./helpers/html";
 
 // The homepage used to present target-speaker transcription beside streaming
@@ -34,13 +34,16 @@ describe("home page availability", () => {
   });
 
   it("marks target-speaker transcription as planned, not available", () => {
-    expect(feature("Target-speaker transcription")?.availability).toMatch(
-      /not available/i,
+    expect(feature("Target-speaker transcription")?.availability).toBe(
+      AVAILABILITY.planned,
+    );
+    expect(feature("Target-speaker transcription")?.availabilityNote).toMatch(
+      /not open yet/i,
     );
   });
 
   it("states the playground speaker limit in words, not digits", () => {
-    expect(feature("Multi-talker transcription")?.availability).toMatch(
+    expect(feature("Multi-talker transcription")?.availabilityNote).toMatch(
       /two speakers/i,
     );
   });
@@ -49,6 +52,13 @@ describe("home page availability", () => {
     for (const entry of FEATURES) {
       expect(entry.availability, entry.title).not.toBe("");
     }
+  });
+
+  it("uses the decided availability vocabulary", () => {
+    expect(lower).toContain(AVAILABILITY.availableNow.toLowerCase());
+    expect(lower).toContain(AVAILABILITY.requiresSignIn.toLowerCase());
+    expect(lower).toContain(AVAILABILITY.planned.toLowerCase());
+    expect(lower).toContain(AVAILABILITY.notOpenYet.toLowerCase());
   });
 
   it("offers the API waitlist", () => {

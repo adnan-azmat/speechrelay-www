@@ -18,12 +18,14 @@ describe("pricing page", () => {
     expect(pricingText).toMatch(/not audio submitted/i);
   });
 
-  it("states the free playground limit and the paid upgrade that is coming", () => {
+  it("uses the shared availability vocabulary for the playground and upgrade", () => {
+    expect(pricingText).toMatch(/Available now/i);
     expect(pricingText).toMatch(/playground is free/i);
     expect(pricingText).toMatch(/2 speakers per recording/i);
+    expect(pricingText).toMatch(/Planned/i);
     expect(pricingText).toMatch(/4-speaker sessions are coming/i);
     expect(pricingText).toMatch(/paid upgrade/i);
-    expect(pricingText).toMatch(/not available yet/i);
+    expect(pricingText).toMatch(/Not open yet/i);
   });
 
   it("states that the API is not open and offers the waitlist", () => {

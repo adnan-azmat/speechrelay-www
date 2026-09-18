@@ -6,9 +6,17 @@
 export type Feature = {
   title: string;
   body: string;
-  /** Where a visitor can use this today, or that it is still planned. */
+  status: "available" | "planned";
   availability: string;
+  availabilityNote: string;
 };
+
+export const AVAILABILITY = {
+  availableNow: "Available now",
+  requiresSignIn: "Requires sign-in",
+  planned: "Planned",
+  notOpenYet: "Not open yet",
+} as const;
 
 export type FooterLink = {
   href: "/privacy" | "/terms" | "/dpa" | "/pricing";
@@ -19,27 +27,37 @@ export type FooterLink = {
 // sign-in gated and operationally limited, so the homepage states both beside
 // the action rather than sending a visitor there to find out (#32).
 export const PLAYGROUND_CTA = {
-  label: "Open the free playground",
+  label: "Try the free playground",
   href: "https://play.speechrelay.online",
-  note: "The playground is free and needs a sign-in. It has limited availability, so a session may be refused.",
+  note: `${AVAILABILITY.requiresSignIn}. The playground has limited availability, so a session may be refused.`,
+} as const;
+
+export const DOCS_CTA = {
+  label: "Read the docs",
+  href: "https://docs.speechrelay.online",
 } as const;
 
 export const FEATURES: readonly Feature[] = [
   {
     title: "Streaming transcription",
     body: "Audio goes in over a streaming connection and transcript text comes back over the same stream.",
-    availability: "Available in the free playground.",
+    status: "available",
+    availability: AVAILABILITY.availableNow,
+    availabilityNote: `${AVAILABILITY.requiresSignIn}. Limited availability.`,
   },
   {
     title: "Multi-talker transcription",
     body: "Speech from several speakers in one conversation is transcribed and told apart.",
-    availability:
-      "Available in the free playground for recordings with up to two speakers.",
+    status: "available",
+    availability: AVAILABILITY.availableNow,
+    availabilityNote: `${AVAILABILITY.requiresSignIn}. The free playground supports recordings with up to two speakers.`,
   },
   {
     title: "Target-speaker transcription",
     body: "Given one voice to follow, SpeechRelay returns that speaker's words from a mix of voices.",
-    availability: "Planned. Not available in the playground or the API yet.",
+    status: "planned",
+    availability: AVAILABILITY.planned,
+    availabilityNote: `${AVAILABILITY.notOpenYet}. It is not available in the playground or the API.`,
   },
 ];
 

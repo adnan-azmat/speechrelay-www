@@ -39,6 +39,14 @@ describe("landing page", () => {
       expect(text).toContain(feature.title);
       expect(text).toContain(feature.body);
     }
-    expect(html.split("<li>").length - 1).toBe(FEATURES.length);
+    expect(html.match(/<li\b/g)?.length).toBe(FEATURES.length);
+  });
+
+  it("renders the recorded example as a static accessible transcript", () => {
+    const html = renderToStaticMarkup(<Page />);
+    expect(html).toContain("Recorded example");
+    expect(html).toContain("The room is ready when you are.");
+    expect(html).toContain('aria-hidden="true"');
+    expect(html).not.toContain("aria-live");
   });
 });
