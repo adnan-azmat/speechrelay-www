@@ -60,8 +60,13 @@ describe("content rule: no third parties, no external network calls", () => {
     expect(pageHtml).not.toMatch(/<script/i);
     expect(pageHtml).not.toMatch(/<img/i);
     expect(pageHtml).not.toMatch(/<link/i);
+    // The origin is the rule, so parse it out rather than matching the whole
+    // string: the sign-in link added with the header's account state (#185) is
+    // the first of ours to carry a path, and a pattern anchored at the end of
+    // the URL would have rejected it while still passing any bare third-party
+    // origin. This is stricter about what matters and quiet about what does not.
     for (const url of pageHtml.match(/https?:\/\/[^"'<\s]+/g) ?? []) {
-      expect(url, "page references a non-SpeechRelay origin").toMatch(
+      expect(new URL(url).origin, `page references ${url}`).toMatch(
         SPEECHRELAY_ORIGIN,
       );
     }

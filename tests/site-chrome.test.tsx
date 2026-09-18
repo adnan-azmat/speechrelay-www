@@ -29,6 +29,28 @@ describe("the mark", () => {
   });
 });
 
+describe("account state in the chrome (#185)", () => {
+  it("puts the account where the site supplies one, and omits it otherwise", () => {
+    // The four sites know different things — www and docs are static and can
+    // never know who you are — so the header takes a slot rather than a user.
+    const withAccount = renderToStaticMarkup(
+      <SiteHeader current="play" account={<span>Signed in as Ada</span>} />,
+    );
+    expect(withAccount).toContain('aria-label="Account"');
+    expect(withAccount).toContain("Signed in as Ada");
+    expect(renderToStaticMarkup(<SiteHeader current="www" />)).not.toContain(
+      'aria-label="Account"',
+    );
+  });
+
+  it("gives the footer a way on, not just the product's name", () => {
+    const footer = renderToStaticMarkup(<SiteFooter current="docs" />);
+    const live = SITES.filter((site) => site.live);
+    expect(footer.match(/<a /g) ?? []).toHaveLength(live.length);
+    expect(footer).toContain('aria-current="page"');
+  });
+});
+
 describe("site chrome", () => {
   it("renders navigation only for live surfaces and marks the current surface", () => {
     const html = renderToStaticMarkup(<SiteHeader current="www" />);
