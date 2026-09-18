@@ -5,6 +5,7 @@ import {
   RECORDED_TRANSCRIPT,
   RecordedTranscriptReplay,
 } from "@/design/transcript-replay";
+import { textOf } from "./helpers/html";
 
 const css = readFileSync(
   new URL("../src/design/transcript-replay.module.css", import.meta.url),
@@ -22,6 +23,19 @@ describe("recorded transcript replay", () => {
     }
     expect(html).toContain('aria-hidden="true"');
     expect(html).not.toContain("aria-live");
+  });
+
+  it("keeps spaces between words in the animated visual layer", () => {
+    const html = renderToStaticMarkup(<RecordedTranscriptReplay />);
+    const stage = html.match(
+      /<div class="[^"]*stage[^"]*"[^>]*>([\s\S]*?)<\/div><\/div><div class="[^"]*srOnly/,
+    )?.[1];
+
+    expect(stage).toBeDefined();
+    const visibleText = textOf(stage ?? "").replace(/\s+/g, " ");
+    for (const turn of RECORDED_TRANSCRIPT) {
+      expect(visibleText).toContain(turn.words.join(" "));
+    }
   });
 
   it("shows the full text and stops animation when motion is reduced", () => {
