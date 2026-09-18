@@ -31,6 +31,22 @@ function luminance(hex: string): number {
   return 0.2126 * channel(1) + 0.7152 * channel(3) + 0.0722 * channel(5);
 }
 
+function hue(hex: string): number {
+  const [r, g, b] = [1, 3, 5].map(
+    (offset) => parseInt(hex.slice(offset, offset + 2), 16) / 255,
+  ) as [number, number, number];
+  const max = Math.max(r, g, b);
+  const span = max - Math.min(r, g, b);
+  if (span === 0) return 0;
+  const degrees =
+    max === r
+      ? ((g - b) / span) % 6
+      : max === g
+        ? (b - r) / span + 2
+        : (r - g) / span + 4;
+  return (degrees * 60 + 360) % 360;
+}
+
 function ratio(a: string, b: string): number {
   const one = luminance(a);
   const other = luminance(b);
@@ -43,14 +59,18 @@ const TEXT = [
   "--color-muted",
   "--color-accent",
   "--color-live",
-  "--color-highlight",
+  "--color-success",
+  "--color-danger",
+  "--color-info",
   ...Array.from({ length: 8 }, (_, i) => `--color-speaker-${i + 1}`),
 ];
 // A fill and the ink written on top of it.
 const FILLS: [string, string][] = [
   ["--color-accent", "--color-accent-ink"],
   ["--color-live", "--color-live-ink"],
-  ["--color-highlight", "--color-highlight-ink"],
+  ["--color-success", "--color-success-ink"],
+  ["--color-danger", "--color-danger-ink"],
+  ["--color-info", "--color-info-ink"],
 ];
 
 const paper = block(":root");
@@ -92,6 +112,18 @@ describe.each([
         3,
       );
     }
+  });
+
+  it("keeps success away from the accent, which shares its view", () => {
+    // A "Saved" note and a link appear on the same screen, so two greens a
+    // reader has to compare side by side is a defect, not a nuance. 60 degrees
+    // is the separation the chosen pair has with room to spare; it exists to
+    // fail a future edit that slides success back towards the link green.
+    const apart = Math.abs(
+      hue(value(tokens, "--color-success")) -
+        hue(value(tokens, "--color-accent")),
+    );
+    expect(Math.min(apart, 360 - apart)).toBeGreaterThanOrEqual(60);
   });
 
   it("gives every speaker a distinct value", () => {
