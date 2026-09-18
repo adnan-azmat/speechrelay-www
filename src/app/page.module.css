@@ -3,18 +3,38 @@
   gap: var(--space-8);
 }
 .hero {
-  padding: var(--space-6);
-  border: 1px solid var(--color-border);
-  border-radius: var(--radius);
-  background: var(--color-surface);
+  display: grid;
+  gap: var(--space-6);
 }
 .hero h1 {
   margin-top: 0;
+  max-width: 16ch;
+  margin-bottom: var(--space-4);
+}
+.heroIntro {
+  max-width: 48ch;
+}
+.heroLede {
+  max-width: 42ch;
+  margin-bottom: var(--space-5);
+  font-size: var(--text-lg);
+  line-height: 1.5;
+}
+.heroActions {
+  display: flex;
+  flex-wrap: wrap;
+  gap: var(--space-3);
 }
 .note {
   margin-bottom: 0;
   color: var(--color-muted);
   font-size: var(--text-sm);
+}
+.futureNote {
+  max-width: var(--measure);
+  margin: calc(var(--space-6) * -1) 0 0;
+  padding: var(--space-4) 0 var(--space-5);
+  border-block-end: 1px solid var(--color-border);
 }
 .availability {
   display: flex;
@@ -67,6 +87,9 @@
   background: var(--color-surface-inset);
   border-inline-start: 0.25rem solid var(--color-info);
 }
-.secondaryAction {
-  margin-inline: var(--space-2);
+
+@media (max-width: 40rem) {
+  .hero h1 {
+    max-width: 14ch;
+  }
 }

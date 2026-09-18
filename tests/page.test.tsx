@@ -17,10 +17,10 @@ describe("landing page", () => {
     expect(html).toContain('<main id="main">');
   });
 
-  it("renders the product name, heading and what-it-does section", () => {
+  it("renders the job-led heading and what-it-does section", () => {
     const html = renderToStaticMarkup(<Page />);
-    expect(html).toContain("SpeechRelay");
-    expect(html).toContain("<h1>SpeechRelay</h1>");
+    expect(html).toContain("Turn overlapping speech into a transcript.");
+    expect(html).not.toContain("<h1>SpeechRelay</h1>");
     expect(html).toContain("What it does");
   });
 
@@ -46,6 +46,7 @@ describe("landing page", () => {
     const html = renderToStaticMarkup(<Page />);
     expect(html).toContain("Recorded example");
     expect(html).toContain("The room is ready when you are.");
+    expect(html).toContain("Join the API waitlist");
     expect(html).toContain('aria-hidden="true"');
     expect(html).not.toContain("aria-live");
   });

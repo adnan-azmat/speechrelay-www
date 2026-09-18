@@ -4,7 +4,7 @@ import type { ROUTES } from "@/lib/routes";
 // says: no number the page does not show, and no digit at all for the home
 // page, whose metadata the content-policy test scans (#134).
 export const DESCRIPTIONS: Record<(typeof ROUTES)[number], string> = {
-  "/": "SpeechRelay is a speech-to-text API for streaming audio with several talkers, being built to follow one chosen speaker. Try the free playground today.",
+  "/": "Turn overlapping speech into a transcript with SpeechRelay. Try the free playground today.",
   "/pricing":
     "SpeechRelay pricing: the playground is free for up to 2 speakers, and the planned API price is $0.90 USD per audio-hour processed. Prices may change.",
   "/privacy":
