@@ -1,3 +1,5 @@
+import { readFileSync } from "node:fs";
+import { join } from "node:path";
 import { beforeEach, describe, expect, it, vi } from "vitest";
 import { renderToStaticMarkup } from "react-dom/server";
 import { SiteFooter, SiteHeader, SiteLockup } from "@/design/site-chrome";
@@ -126,6 +128,34 @@ describe("account state in the chrome (#185)", () => {
     const live = SITES.filter((site) => site.live);
     expect(footer.match(/<a /g) ?? []).toHaveLength(live.length);
     expect(markerFor(footer, siteHref("docs"))).toBeDefined();
+  });
+});
+
+describe("one column system (#114)", () => {
+  const design = (file: string) =>
+    readFileSync(join(process.cwd(), "src/design", file), "utf8");
+  const tokens = design("tokens.css");
+  const column =
+    "width: min(100% - 2 * var(--page-gutter), var(--layout-page));";
+
+  it("gives the chrome and the page the same column", () => {
+    // The defect this guards: chrome on one width and content on another, so
+    // the wordmark and the heading below it never share an edge.
+    expect(design("site-chrome.module.css")).toContain(column);
+    expect(design("base.css")).toContain(column);
+  });
+
+  it("defines the prose column, the wide column, the gutter and the section gap", () => {
+    expect(tokens).toMatch(/--measure:\s*68ch/);
+    expect(tokens).toMatch(/--layout-wide:\s*80rem/);
+    expect(tokens).toMatch(/--page-gutter:\s*1rem/);
+    expect(tokens).toMatch(/--section-gap:/);
+  });
+
+  it("sends paper surfaces to the measure and app surfaces to the wide sheet", () => {
+    expect(tokens).toMatch(/--layout-page:\s*var\(--measure\)/);
+    const ink = tokens.slice(tokens.indexOf(':root[data-mode="ink"]'));
+    expect(ink).toMatch(/--layout-page:\s*var\(--layout-wide\)/);
   });
 });
 
