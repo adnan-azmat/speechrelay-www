@@ -2,9 +2,14 @@ import { readFileSync } from "node:fs";
 import { join } from "node:path";
 import { beforeEach, describe, expect, it, vi } from "vitest";
 import { renderToStaticMarkup } from "react-dom/server";
-import { SiteFooter, SiteHeader, SiteLockup } from "@/design/site-chrome";
+import {
+  AccountSignIn,
+  SiteFooter,
+  SiteHeader,
+  SiteLockup,
+} from "@/design/site-chrome";
 import { SiteNavList } from "@/design/site-nav";
-import { SITES, siteHref } from "@/design/sites";
+import { DESTINATIONS, LEGAL_LINKS, SITES, siteHref } from "@/design/sites";
 
 const { usePathname } = vi.hoisted(() => ({
   usePathname: vi.fn<() => string | null>(() => null),
@@ -67,10 +72,29 @@ describe("the site nav's current marker (#135)", () => {
     const html = renderToStaticMarkup(
       <SiteNavList current="www" currentPath="/" label="Site" />,
     );
-    for (const site of SITES.filter(
-      (entry) => entry.live && entry.id !== "www",
+    for (const destination of DESTINATIONS.filter(
+      (entry) => entry.site !== "www",
     ))
-      expect(markerFor(html, site.href), site.label).toBeUndefined();
+      expect(
+        markerFor(html, destination.href),
+        destination.label,
+      ).toBeUndefined();
+  });
+
+  it("marks Pricing as the page only when it is exactly the displayed route (#179)", () => {
+    const pricing = DESTINATIONS.find((entry) => entry.label === "Pricing");
+    if (!pricing) throw new Error("Pricing is not a destination");
+    const onPricing = renderToStaticMarkup(
+      <SiteNavList current="www" currentPath="/pricing" label="Site" />,
+    );
+    expect(markerFor(onPricing, pricing.href)).toBe("page");
+    // The marketing root is the current item of the set, not the page.
+    expect(markerFor(onPricing, siteHref("www"))).toBe("true");
+
+    const elsewhere = renderToStaticMarkup(
+      <SiteNavList current="www" currentPath="/privacy" label="Site" />,
+    );
+    expect(markerFor(elsewhere, pricing.href)).toBeUndefined();
   });
 
   it("takes the marker from the pathname hook in the served chrome", () => {
@@ -97,15 +121,62 @@ describe("the site nav's current marker (#135)", () => {
     expect(footer).toContain('aria-label="Surfaces"');
     expect(markerFor(footer, siteHref("docs"))).toBe("true");
   });
+});
 
-  it("renders navigation only for live surfaces", () => {
+describe("the product group and the legal links (#179, #177)", () => {
+  it("lists the product destinations, pricing included and the dashboard not", () => {
     const html = renderToStaticMarkup(<SiteHeader current="www" />);
     const nav =
       html.match(/<nav aria-label="Site">([\s\S]*?)<\/nav>/)?.[1] ?? "";
-    expect(nav.match(/<a /g) ?? []).toHaveLength(
-      SITES.filter((site) => site.live).length,
-    );
+    expect(
+      [...nav.matchAll(/<a href="([^"]+)"/g)].map((match) => match[1]),
+    ).toEqual(DESTINATIONS.map((destination) => destination.href));
+    expect(nav).not.toContain("Dashboard");
     expect(nav).not.toContain("status.speechrelay.online");
+  });
+
+  it("links every live surface except the dashboard, and never status", () => {
+    const linked = new Set(DESTINATIONS.map((entry) => entry.site));
+    for (const site of SITES)
+      expect(linked.has(site.id), site.label).toBe(
+        site.live && site.id !== "app",
+      );
+  });
+
+  it("sends the legal links to the published pages on the canonical host", () => {
+    expect(LEGAL_LINKS).toEqual([
+      {
+        href: "https://www.speechrelay.online/privacy",
+        label: "Privacy Policy",
+      },
+      {
+        href: "https://www.speechrelay.online/terms",
+        label: "Terms of Service",
+      },
+    ]);
+  });
+});
+
+describe("the header's mobile menu (#179)", () => {
+  const html = renderToStaticMarkup(
+    <SiteHeader current="play" account={<AccountSignIn href="/signin" />} />,
+  );
+
+  it("labels the toggle and points it at the panel it controls", () => {
+    expect(html).toContain(">Menu</button>");
+    expect(html).toMatch(
+      /<button[^>]*type="button"[^>]*aria-expanded="false"[^>]*aria-controls="site-menu"/,
+    );
+    expect(html).toContain('id="site-menu"');
+  });
+
+  it("folds the destinations and the account into that one panel", () => {
+    const panel = html.slice(html.indexOf('id="site-menu"'));
+    expect(panel).toContain('aria-label="Site"');
+    expect(panel).toContain('aria-label="Account"');
+    expect(panel).toContain("Sign in");
+    for (const destination of DESTINATIONS)
+      expect(panel, destination.label).toContain(destination.href);
   });
 });
 
@@ -125,9 +196,25 @@ describe("account state in the chrome (#185)", () => {
 
   it("gives the footer a way on, not just the product's name", () => {
     const footer = renderToStaticMarkup(<SiteFooter current="docs" />);
-    const live = SITES.filter((site) => site.live);
-    expect(footer.match(/<a /g) ?? []).toHaveLength(live.length);
+    expect(footer.match(/<a /g) ?? []).toHaveLength(DESTINATIONS.length);
     expect(markerFor(footer, siteHref("docs"))).toBeDefined();
+  });
+
+  it("renders the legal links it is given, which every consumer passes (#177)", () => {
+    const footer = renderToStaticMarkup(
+      <SiteFooter
+        legalLinks={[
+          {
+            href: "https://www.speechrelay.online/privacy",
+            label: "Privacy Policy",
+          },
+        ]}
+      />,
+    );
+    expect(footer).toContain('aria-label="Legal"');
+    expect(footer).toContain(
+      '<a href="https://www.speechrelay.online/privacy">Privacy Policy</a>',
+    );
   });
 });
 

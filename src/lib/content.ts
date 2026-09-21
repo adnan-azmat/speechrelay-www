@@ -25,7 +25,7 @@ export const HOME_DESCRIPTION =
   "SpeechRelay turns streaming audio from several talkers into a transcript, with each voice kept in its own turn.";
 
 export type FooterLink = {
-  href: "/privacy" | "/terms" | "/dpa" | "/pricing";
+  href: "/privacy" | "/terms" | "/dpa";
   label: string;
 };
 
@@ -89,8 +89,9 @@ export const FEATURES: readonly Feature[] = [
   },
 ];
 
+// Pricing moved into the shared surfaces nav with #179; this list is the
+// legal pages only, which is what the footer's `legalLinks` prop was for.
 export const FOOTER_LINKS: readonly FooterLink[] = [
-  { href: "/pricing", label: "Pricing" },
   { href: "/privacy", label: "Privacy Policy" },
   { href: "/terms", label: "Terms of Service" },
   { href: "/dpa", label: "Data Processing Addendum" },
