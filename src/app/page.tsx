@@ -5,20 +5,23 @@ import {
   AVAILABILITY,
   DOCS_CTA,
   FEATURES,
+  HOME_DESCRIPTION,
   PLAYGROUND_CTA,
 } from "@/lib/content";
+import { homeJsonLd } from "@/lib/structured-data";
 import styles from "./page.module.css";
 
 export default function Page() {
   return (
     <div className={styles.home}>
+      <script
+        type="application/ld+json"
+        dangerouslySetInnerHTML={{ __html: homeJsonLd() }}
+      />
       <section className={styles.hero} aria-labelledby="hero-heading">
         <div className={styles.heroIntro}>
           <h1 id="hero-heading">Turn overlapping speech into a transcript.</h1>
-          <p className={styles.heroLede}>
-            SpeechRelay turns streaming audio from several talkers into a
-            transcript, with each voice kept in its own turn.
-          </p>
+          <p className={styles.heroLede}>{HOME_DESCRIPTION}</p>
           <div className={styles.heroActions}>
             <a className={chrome.button} href={PLAYGROUND_CTA.href}>
               {PLAYGROUND_CTA.label}

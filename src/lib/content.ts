@@ -18,6 +18,12 @@ export const AVAILABILITY = {
   notOpenYet: "Not open yet",
 } as const;
 
+// The home page's one-sentence description of the product. The hero renders it
+// and the home page's structured data repeats it, so the two cannot drift
+// (#156).
+export const HOME_DESCRIPTION =
+  "SpeechRelay turns streaming audio from several talkers into a transcript, with each voice kept in its own turn.";
+
 export type FooterLink = {
   href: "/privacy" | "/terms" | "/dpa" | "/pricing";
   label: string;

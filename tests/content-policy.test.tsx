@@ -57,15 +57,23 @@ describe("content rule: no third parties, no external network calls", () => {
   const SPEECHRELAY_ORIGIN = /^https:\/\/(?:[a-z]+\.)?speechrelay\.online$/;
 
   it("embeds no scripts, images or stylesheets, and links only to SpeechRelay surfaces", () => {
-    expect(pageHtml).not.toMatch(/<script/i);
-    expect(pageHtml).not.toMatch(/<img/i);
-    expect(pageHtml).not.toMatch(/<link/i);
+    // JSON-LD is inline structured data for crawlers, not a program: the
+    // no-third-party rule forbids fetched scripts, not static markup. It is
+    // removed before these checks so they keep their exact meaning; its
+    // content is asserted separately in tests/structured-data.test.tsx (#156).
+    const staticHtml = pageHtml.replace(
+      /<script type="application\/ld\+json">[\s\S]*?<\/script>/g,
+      "",
+    );
+    expect(staticHtml).not.toMatch(/<script/i);
+    expect(staticHtml).not.toMatch(/<img/i);
+    expect(staticHtml).not.toMatch(/<link/i);
     // The origin is the rule, so parse it out rather than matching the whole
     // string: the sign-in link added with the header's account state (#185) is
     // the first of ours to carry a path, and a pattern anchored at the end of
     // the URL would have rejected it while still passing any bare third-party
     // origin. This is stricter about what matters and quiet about what does not.
-    for (const url of pageHtml.match(/https?:\/\/[^"'<\s]+/g) ?? []) {
+    for (const url of staticHtml.match(/https?:\/\/[^"'<\s]+/g) ?? []) {
       expect(new URL(url).origin, `page references ${url}`).toMatch(
         SPEECHRELAY_ORIGIN,
       );
