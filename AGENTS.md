@@ -44,15 +44,16 @@ centrally.
 
 ## Checks
 
-| command             | proves                                                            |
-| ------------------- | ----------------------------------------------------------------- |
-| `pnpm format:check` | Prettier formatting, Markdown included (gate only, never rewrite) |
-| `pnpm lint`         | ESLint over `src`, `tests`, config                                |
-| `pnpm typecheck`    | `tsc --noEmit`                                                    |
-| `pnpm test`         | Vitest fast tier                                                  |
-| `pnpm build`        | production build                                                  |
-| `pnpm doctor`       | read-only readiness report (`scripts/session-doctor.mjs`)         |
-| `pnpm text-hygiene` | changed-file gate for a missing final newline; never rewrites     |
+| command             | proves                                                                                             |
+| ------------------- | -------------------------------------------------------------------------------------------------- |
+| `pnpm format:check` | Prettier formatting, Markdown included (gate only, never rewrite)                                  |
+| `pnpm lint`         | ESLint over `src`, `tests`, config                                                                 |
+| `pnpm typecheck`    | `tsc --noEmit`                                                                                     |
+| `pnpm test`         | Vitest fast tier                                                                                   |
+| `pnpm build`        | production build                                                                                   |
+| `pnpm doctor`       | read-only readiness report (`scripts/session-doctor.mjs`)                                          |
+| `pnpm text-hygiene` | changed-file gate for a missing final newline; never rewrites                                      |
+| `pnpm check-bundle` | first-load JavaScript per prerendered route against the committed budget; needs `pnpm build` first |
 
 CI runs install with a frozen lockfile, then format:check, lint, typecheck,
 test and build, plus text hygiene on changed files, on every push.
