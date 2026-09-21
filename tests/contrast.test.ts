@@ -100,9 +100,9 @@ describe.each([
     expect(measured, `${inkToken} on ${fill}`).toBeGreaterThanOrEqual(4.5);
   });
 
-  it("draws control edges above the 3:1 non-text floor on every surface", () => {
+  it("draws meaningful boundaries above the 3:1 non-text floor on every surface", () => {
     // --color-border is deliberately below this: it is a rule between blocks,
-    // never a control edge, and nothing perceivable may depend on it.
+    // and nothing perceivable may depend on it.
     for (const surface of SURFACES) {
       const measured = ratio(
         value(tokens, "--color-control-border"),
@@ -131,5 +131,19 @@ describe.each([
       value(tokens, `--color-speaker-${i + 1}`),
     );
     expect(new Set(speakers).size).toBe(8);
+  });
+});
+
+describe("boundaries that must be perceived (#149)", () => {
+  it("draws the shared table cell grid with the strong border", () => {
+    // The grid is what says which value belongs to which row and column. It is
+    // a usage the token table cannot see, so it is pinned here: reverting it to
+    // --color-border returns every table to a run of words with all tests green.
+    const base = readFileSync(
+      join(process.cwd(), "src/design", "base.css"),
+      "utf8",
+    );
+    const cells = base.match(/th,\s*td\s*{([\s\S]*?)}/)?.[1] ?? "";
+    expect(cells).toContain("border: 1px solid var(--color-control-border)");
   });
 });

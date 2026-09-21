@@ -1,7 +1,22 @@
-import { describe, expect, it } from "vitest";
+import { beforeEach, describe, expect, it, vi } from "vitest";
 import { renderToStaticMarkup } from "react-dom/server";
 import { SiteFooter, SiteHeader, SiteLockup } from "@/design/site-chrome";
-import { SITES } from "@/design/sites";
+import { SiteNavList } from "@/design/site-nav";
+import { SITES, siteHref } from "@/design/sites";
+
+const { usePathname } = vi.hoisted(() => ({
+  usePathname: vi.fn<() => string | null>(() => null),
+}));
+
+vi.mock("next/navigation", () => ({ usePathname }));
+
+// The aria-current value on one link, however the chrome was rendered.
+function markerFor(html: string, href: string): string | undefined {
+  const anchor = [...html.matchAll(/<a href="([^"]+)"([^>]*)>/g)].find(
+    (match) => match[1] === href,
+  );
+  return anchor?.[2]?.match(/aria-current="([a-z]+)"/)?.[1];
+}
 
 describe("the mark", () => {
   const lockup = renderToStaticMarkup(<SiteLockup />);
@@ -29,6 +44,69 @@ describe("the mark", () => {
   });
 });
 
+describe("the site nav's current marker (#135)", () => {
+  beforeEach(() => usePathname.mockReturnValue(null));
+
+  it("marks the current site as the page only on that site's index route", () => {
+    const index = renderToStaticMarkup(
+      <SiteNavList current="www" currentPath="/" label="Site" />,
+    );
+    expect(markerFor(index, siteHref("www"))).toBe("page");
+
+    // On any other page of the site the link leaves the page, so it is the
+    // current item in the set, never the current page.
+    const subPage = renderToStaticMarkup(
+      <SiteNavList current="www" currentPath="/privacy" label="Site" />,
+    );
+    expect(markerFor(subPage, siteHref("www"))).toBe("true");
+  });
+
+  it("marks no other site's link", () => {
+    const html = renderToStaticMarkup(
+      <SiteNavList current="www" currentPath="/" label="Site" />,
+    );
+    for (const site of SITES.filter(
+      (entry) => entry.live && entry.id !== "www",
+    ))
+      expect(markerFor(html, site.href), site.label).toBeUndefined();
+  });
+
+  it("takes the marker from the pathname hook in the served chrome", () => {
+    usePathname.mockReturnValue("/waitlist");
+    expect(
+      markerFor(
+        renderToStaticMarkup(<SiteHeader current="www" />),
+        siteHref("www"),
+      ),
+    ).toBe("true");
+
+    usePathname.mockReturnValue("/");
+    expect(
+      markerFor(
+        renderToStaticMarkup(<SiteHeader current="www" />),
+        siteHref("www"),
+      ),
+    ).toBe("page");
+  });
+
+  it("applies the same rule to the footer's surfaces nav", () => {
+    usePathname.mockReturnValue("/privacy");
+    const footer = renderToStaticMarkup(<SiteFooter current="docs" />);
+    expect(footer).toContain('aria-label="Surfaces"');
+    expect(markerFor(footer, siteHref("docs"))).toBe("true");
+  });
+
+  it("renders navigation only for live surfaces", () => {
+    const html = renderToStaticMarkup(<SiteHeader current="www" />);
+    const nav =
+      html.match(/<nav aria-label="Site">([\s\S]*?)<\/nav>/)?.[1] ?? "";
+    expect(nav.match(/<a /g) ?? []).toHaveLength(
+      SITES.filter((site) => site.live).length,
+    );
+    expect(nav).not.toContain("status.speechrelay.online");
+  });
+});
+
 describe("account state in the chrome (#185)", () => {
   it("puts the account where the site supplies one, and omits it otherwise", () => {
     // The four sites know different things — www and docs are static and can
@@ -47,22 +125,11 @@ describe("account state in the chrome (#185)", () => {
     const footer = renderToStaticMarkup(<SiteFooter current="docs" />);
     const live = SITES.filter((site) => site.live);
     expect(footer.match(/<a /g) ?? []).toHaveLength(live.length);
-    expect(footer).toContain('aria-current="page"');
+    expect(markerFor(footer, siteHref("docs"))).toBeDefined();
   });
 });
 
 describe("site chrome", () => {
-  it("renders navigation only for live surfaces and marks the current surface", () => {
-    const html = renderToStaticMarkup(<SiteHeader current="www" />);
-    const nav =
-      html.match(/<nav aria-label="Site">([\s\S]*?)<\/nav>/)?.[1] ?? "";
-    expect(nav.match(/<a /g) ?? []).toHaveLength(
-      SITES.filter((site) => site.live).length,
-    );
-    expect(nav).not.toContain("status.speechrelay.online");
-    expect(nav).toContain('aria-current="page"');
-  });
-
   it("provides a skip link, named navigation, one main landmark, and one page heading", () => {
     const html = renderToStaticMarkup(
       <>
