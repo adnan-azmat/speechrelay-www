@@ -43,6 +43,28 @@ export const DOCS_CTA = {
   href: "https://docs.speechrelay.online",
 } as const;
 
+// The waitlist form (#155). The success note says what happened and nothing
+// more: the owner reviews or exports the rows when access opens, and the page
+// promises no date, no position and no reply (owner, 2026-09-21).
+export const WAITLIST = {
+  nameLabel: "Name",
+  emailLabel: "Email",
+  organizationLabel: "Organization (optional)",
+  submit: "Join the waitlist",
+  pending: "Sending",
+  success:
+    "Your details are recorded. API access is opening gradually. Submitting again is safe and updates your details rather than adding a second entry.",
+  invalidName: "Enter your name.",
+  invalidEmail: "Enter a valid email address.",
+  rateLimited: "Too many attempts from this network.",
+  rateLimitedRetry: (wait: string) => `Try again in about ${wait}.`,
+  unreachable:
+    "Could not reach the server. Check your connection and try again.",
+  failed: "Something went wrong. Try again.",
+  privacyNote:
+    "Your name, email and organization are handled as described in the",
+} as const;
+
 export const FEATURES: readonly Feature[] = [
   {
     title: "Streaming transcription",

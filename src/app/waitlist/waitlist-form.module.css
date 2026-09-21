@@ -1,0 +1,38 @@
+.form {
+  display: grid;
+  gap: var(--space-4);
+  max-width: 30rem;
+  margin-top: var(--space-6);
+}
+.field {
+  display: grid;
+  gap: var(--space-2);
+}
+.field label {
+  font-size: var(--text-sm);
+}
+/* A field is a control, so its edge takes the control border and its corner
+   the control radius; the focus ring arrives from base.css. */
+.field input {
+  width: 100%;
+  min-height: var(--control-height);
+  padding: 0 var(--space-3);
+  border: 1px solid var(--color-control-border);
+  border-radius: var(--control-radius);
+  background: var(--color-surface);
+  color: var(--color-text);
+  font: inherit;
+}
+.form button {
+  justify-self: start;
+}
+/* The result is never carried by colour alone: each message says which answer
+   it is. */
+.success {
+  margin: 0;
+  color: var(--color-success);
+}
+.error {
+  margin: 0;
+  color: var(--color-danger);
+}

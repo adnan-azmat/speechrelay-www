@@ -14,5 +14,5 @@ export const DESCRIPTIONS: Record<(typeof ROUTES)[number], string> = {
   "/dpa":
     "The SpeechRelay data processing addendum: processing scope and purpose, duration and deletion, customer responsibilities, sub-processors and security.",
   "/waitlist":
-    "SpeechRelay API access is not open yet and is opening gradually. The waitlist is for people who want API access when it opens; the way to join is coming.",
+    "SpeechRelay API access is not open yet and is opening gradually. Join the waitlist with your name and email for access when it opens.",
 };

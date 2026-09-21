@@ -49,6 +49,10 @@ export const PRIVACY_POLICY: LegalDocument = {
     },
     {
       type: "paragraph",
+      text: "Joining the API waitlist stores the name, email address and, if you give one, the organization you submit. We use them only to contact you when API access opens. You can ask us to remove them at privacy@speechrelay.online at any time.",
+    },
+    {
+      type: "paragraph",
       text: "We keep usage records for billing: an account identifier, a project identifier, and the number of audio-seconds processed. These records contain no audio and no transcript text. Deleting stored content does not delete these billing records.",
     },
     {
