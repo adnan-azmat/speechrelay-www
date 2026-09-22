@@ -1,4 +1,4 @@
-import type { Metadata } from "next";
+import type { Metadata, Viewport } from "next";
 import type { ReactNode } from "react";
 import { FOOTER_LINKS } from "@/lib/content";
 import { pageMetadata } from "@/lib/page-metadata";
@@ -14,6 +14,14 @@ import "@/design/base.css";
 export const metadata: Metadata = {
   metadataBase: new URL(SITE_ORIGIN),
   ...pageMetadata("/"),
+};
+
+// The browser's own chrome on mobile, and the platform's form and scrollbar
+// colours: paper mode, whatever the system setting is. The value is --color-bg
+// in src/design/tokens.css, and tests/viewport.test.ts fails if the two drift.
+export const viewport: Viewport = {
+  themeColor: "#f4f2ec",
+  colorScheme: "light",
 };
 
 export default function RootLayout({
