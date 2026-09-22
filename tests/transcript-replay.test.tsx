@@ -7,7 +7,7 @@ import {
 import { textOf } from "./helpers/html";
 
 describe("authored conversation illustration", () => {
-  it("renders returning speakers and overlap once in document order", () => {
+  it("renders named speakers and overlap once in document order", () => {
     const html = renderToStaticMarkup(<RecordedTranscriptReplay />);
     const text = textOf(html).replace(/\s+/g, " ");
     let previous = -1;
@@ -19,16 +19,16 @@ describe("authored conversation illustration", () => {
       previous = position;
     }
     expect(new Set(CONVERSATION_TRANSCRIPT.map((turn) => turn.id)).size).toBe(
-      6,
+      3,
     );
-    expect(html.match(/data-speaker="mara"/g)).toHaveLength(2);
-    expect(html.match(/data-speaker="jon"/g)).toHaveLength(3);
-    expect(text).toContain("Speaking at the same time");
+    expect(html.match(/data-speaker="mara"/g)).toHaveLength(1);
+    expect(html.match(/data-speaker="jon"/g)).toHaveLength(1);
+    expect(text).toContain("Together");
     expect(text).toContain("Noor");
-    expect(text).toContain("The free playground supports two speakers.");
+    expect(text).toContain("Free playground: two speakers");
     expect(html).not.toMatch(/aria-live|Recorded example/);
     expect(html).toContain('data-playback="static"');
-    for (const paragraph of html.matchAll(/<p[^>]*>(.*?)<\/p>/g)) {
+    for (const paragraph of html.matchAll(/<p\b[^>]*>(.*?)<\/p>/g)) {
       expect(paragraph[1]).not.toContain('aria-hidden="true"');
     }
   });
@@ -43,9 +43,9 @@ describe("authored conversation illustration", () => {
         [...html.matchAll(/data-speaker="([^"]+)"/g)].map((match) => match[1]),
       ),
     ).toEqual(new Set(["mara", "jon"]));
-    expect(text).toContain("Two works. I’ll send the invite.");
-    expect(text).toContain("Illustrative conversation.");
+    expect(text).toContain("By the river.");
+    expect(text).toContain("Demo");
     expect(text).not.toContain("Noor");
-    expect(text).toContain("Conversation transcript");
+    expect(text).toContain("Speech to text");
   });
 });

@@ -44,10 +44,8 @@ describe("landing page", () => {
 
   it("renders the authored conversation as a static accessible transcript", () => {
     const html = renderToStaticMarkup(<Page />);
-    expect(html).toContain("Conversation transcript");
-    expect(textOf(html).replace(/\s+/g, " ")).toContain(
-      "Can we move the interview to Thursday?",
-    );
+    expect(html).toContain("Speech to text");
+    expect(textOf(html).replace(/\s+/g, " ")).toContain("Where shall we meet?");
     expect(html).toContain("Join the API waitlist");
     expect(html).toContain('data-speaker="noor"');
     expect(html).not.toContain("aria-live");
