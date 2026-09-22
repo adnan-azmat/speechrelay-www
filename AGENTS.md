@@ -208,6 +208,9 @@ After changing a file here run `node scripts/vendor-pin.mjs rehash`, commit, the
 **`pnpm lint` can exceed a 120 s command timeout under login-node load.**
 It finished clean with a longer budget; rerun before calling it a failure.
 
+**ESLint's `no-redeclare` rejects a component and an imported type with the same name.**
+TypeScript keeps value and type namespaces apart, but `eslint-config-next`'s base rule does not: `export function LegalDocument` beside `import type { LegalDocument }` fails `pnpm lint`. Alias the type import.
+
 **Pages export their full title from `pageTitle()`; the root layout has no `title.template`.**
 A template would append the site name a second time, and `tests/titles.test.ts` reads each page's `metadata.title` as the rendered title (#128).
 
