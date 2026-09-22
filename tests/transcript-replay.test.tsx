@@ -1,3 +1,5 @@
+import { readFileSync } from "node:fs";
+import cues from "@/design/transcript-cues.json";
 import { describe, expect, it } from "vitest";
 import { renderToStaticMarkup } from "react-dom/server";
 import {
@@ -23,9 +25,8 @@ describe("authored conversation illustration", () => {
     );
     expect(html.match(/data-speaker="mara"/g)).toHaveLength(1);
     expect(html.match(/data-speaker="jon"/g)).toHaveLength(1);
-    expect(text).toContain("Together");
+    expect(text).not.toMatch(/Together|Speech to text|Demo|Free playground:/);
     expect(text).toContain("Noor");
-    expect(text).toContain("Free playground: two speakers");
     expect(html).not.toMatch(/aria-live|Recorded example/);
     expect(html).toContain('data-playback="static"');
     for (const paragraph of html.matchAll(/<p\b[^>]*>(.*?)<\/p>/g)) {
@@ -43,9 +44,44 @@ describe("authored conversation illustration", () => {
         [...html.matchAll(/data-speaker="([^"]+)"/g)].map((match) => match[1]),
       ),
     ).toEqual(new Set(["mara", "jon"]));
-    expect(text).toContain("By the river.");
-    expect(text).toContain("Demo");
+    expect(text).toContain("By the river, if the weather holds.");
     expect(text).not.toContain("Noor");
-    expect(text).toContain("Speech to text");
+  });
+});
+
+describe("selected café audio", () => {
+  it.each(["marketing", "playground"] as const)(
+    "preloads %s silently with partial overlap",
+    (variant) => {
+      const html = renderToStaticMarkup(
+        <RecordedTranscriptReplay variant={variant} />,
+      );
+      expect(html).toContain('preload="auto"');
+      expect(html).toContain('muted=""');
+      expect(html).not.toMatch(/autoPlay|autoplay|aria-live/);
+      expect(html).toContain('aria-label="Turn sound on"');
+      expect(html).toContain('aria-label="Replay example"');
+      expect(cues[variant].turns.map((turn) => turn.words.length)).toEqual([
+        4, 6, 7,
+      ]);
+      const [, jon, noor] = cues[variant].turns;
+      expect(jon!.start).toBeLessThan(noor!.start);
+      expect(jon!.end).toBeLessThan(noor!.end);
+      expect(jon!.end - noor!.start).toBeGreaterThan(
+        (jon!.end - jon!.start) / 2,
+      );
+      for (const turn of cues[variant].turns) {
+        expect(turn.words).toEqual([...turn.words].sort((a, b) => a - b));
+        expect(
+          turn.words.every((time) => time >= turn.start && time < turn.end),
+        ).toBe(true);
+        expect(turn.end).toBeLessThan(cues[variant].duration);
+      }
+    },
+  );
+  it("ships a small local marketing clip", () => {
+    const bytes = readFileSync("public/audio/conversation-cafe-marketing.mp3");
+    expect(bytes.length).toBeGreaterThan(1000);
+    expect(bytes.length).toBeLessThan(100000);
   });
 });
