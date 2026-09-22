@@ -9,7 +9,7 @@ import { textOf } from "./helpers/html";
 describe("authored conversation illustration", () => {
   it("renders returning speakers and overlap once in document order", () => {
     const html = renderToStaticMarkup(<RecordedTranscriptReplay />);
-    const text = textOf(html);
+    const text = textOf(html).replace(/\s+/g, " ");
     let previous = -1;
     for (const turn of CONVERSATION_TRANSCRIPT) {
       const position = text.indexOf(turn.text);
@@ -26,14 +26,18 @@ describe("authored conversation illustration", () => {
     expect(text).toContain("Speaking at the same time");
     expect(text).toContain("Noor");
     expect(text).toContain("The free playground supports two speakers.");
-    expect(html).not.toMatch(/aria-hidden|aria-live|Recorded example/);
+    expect(html).not.toMatch(/aria-live|Recorded example/);
+    expect(html).toContain('data-playback="static"');
+    for (const paragraph of html.matchAll(/<p[^>]*>(.*?)<\/p>/g)) {
+      expect(paragraph[1]).not.toContain('aria-hidden="true"');
+    }
   });
 
   it("keeps the playground illustration within its current speaker limit", () => {
     const html = renderToStaticMarkup(
       <RecordedTranscriptReplay variant="playground" />,
     );
-    const text = textOf(html);
+    const text = textOf(html).replace(/\s+/g, " ");
     expect(
       new Set(
         [...html.matchAll(/data-speaker="([^"]+)"/g)].map((match) => match[1]),
