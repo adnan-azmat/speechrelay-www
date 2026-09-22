@@ -1,0 +1,74 @@
+/* A published document: title, effective date, contents, prose and the two
+   sibling documents, in that order. The identity is a document, so structure
+   comes from rules and indents rather than cards. */
+
+/* The title and the effective date are the document's own header, set apart
+   from the policy prose by a rule. */
+.header {
+  padding-bottom: var(--space-4);
+  border-bottom: 1px solid var(--color-border);
+}
+.header h1 {
+  margin: 0;
+}
+.effectiveDate {
+  margin: var(--space-3) 0 0;
+  color: var(--color-muted);
+  font-size: var(--text-sm);
+}
+
+/* Contents is navigation, not a section of the policy, so its label is a line
+   of interface type rather than a heading competing with the sections. */
+.contents {
+  margin-top: var(--space-6);
+  padding-bottom: var(--space-4);
+  border-bottom: 1px solid var(--color-border);
+}
+.contentsLabel {
+  margin: 0 0 var(--space-3);
+  color: var(--color-muted);
+  font-size: var(--text-sm);
+}
+.contents ol {
+  display: grid;
+  gap: var(--space-2);
+  margin: 0;
+}
+
+/* The policy itself. The space above a heading is clearly larger than the
+   space between paragraphs, so a section's start is visible without reading
+   it. A heading takes focus when a contents link is followed, so give the
+   fragment a little room off the top edge. */
+.body {
+  margin-top: var(--space-7);
+}
+.body h2 {
+  margin: var(--space-7) 0 var(--space-3);
+  scroll-margin-top: var(--space-4);
+}
+.body h2:first-child {
+  margin-top: 0;
+}
+.body p {
+  margin: 0 0 var(--space-4);
+}
+.body ul {
+  display: grid;
+  gap: var(--space-2);
+  margin: 0 0 var(--space-4);
+}
+
+/* The three documents are a set, so each links to the other two. */
+.related {
+  margin-top: var(--space-8);
+  padding-top: var(--space-4);
+  border-top: 1px solid var(--color-border);
+}
+.related ul {
+  display: flex;
+  flex-wrap: wrap;
+  gap: var(--space-4);
+  margin: 0;
+  padding: 0;
+  list-style: none;
+}

@@ -1,6 +1,7 @@
 // Legal copy is kept here, rather than in page modules, so it can be reviewed
 // and tested as one source of truth.
 export type LegalBlock =
+  | { type: "date"; text: string }
   | { type: "heading"; text: string }
   | { type: "paragraph"; text: string }
   | { type: "list"; items: readonly string[] };
@@ -17,7 +18,7 @@ export const PRIVACY_POLICY: LegalDocument = {
   title: "Privacy Policy",
   blocks: [
     {
-      type: "paragraph",
+      type: "date",
       text: "Effective date: 2026-09-01.",
     },
     {
@@ -104,7 +105,7 @@ export const TERMS_OF_SERVICE: LegalDocument = {
   title: "Terms of Service",
   blocks: [
     {
-      type: "paragraph",
+      type: "date",
       text: "Effective date: 2026-09-01.",
     },
     { type: "heading", text: "The service" },
@@ -173,7 +174,7 @@ export const DATA_PROCESSING_ADDENDUM: LegalDocument = {
   title: "Data Processing Addendum",
   blocks: [
     {
-      type: "paragraph",
+      type: "date",
       text: "Effective date: 2026-09-01.",
     },
     {
