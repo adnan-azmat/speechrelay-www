@@ -1,16 +1,53 @@
 import { describe, expect, it } from "vitest";
 import { renderToStaticMarkup } from "react-dom/server";
 import PricingPage from "@/app/pricing/page";
+import { PRICING } from "@/lib/pricing";
 import { textOf } from "./helpers/html";
 
-const pricingText = textOf(renderToStaticMarkup(<PricingPage />));
+const html = renderToStaticMarkup(<PricingPage />);
+const pricingText = textOf(html);
 
 describe("pricing page", () => {
+  it("renders every statement from the pricing document", () => {
+    for (const block of PRICING.blocks) {
+      expect(pricingText, block.text).toContain(block.text);
+    }
+  });
+
   it("states the planned price in USD per audio-hour", () => {
     expect(pricingText).toMatch(/planned API price/i);
     expect(pricingText).toContain("$0.90");
     expect(pricingText).toContain("USD");
     expect(pricingText).toContain("audio-hour");
+  });
+
+  it("keeps the caveat visible and beside the price", () => {
+    const price = html.indexOf("Planned API price");
+    const caveat = html.indexOf("Prices may change.");
+    const definition = html.indexOf("The planned price covers");
+    expect(price).toBeGreaterThanOrEqual(0);
+    expect(caveat).toBeGreaterThan(price);
+    expect(caveat).toBeLessThan(definition);
+  });
+
+  it("gives the price and the caveat different treatments", () => {
+    const priceClass = html.match(
+      /<p class="([^"]+)"[^>]*>Planned API price/,
+    )?.[1];
+    const caveatClass = html.match(
+      /<p class="([^"]+)"[^>]*>Prices may change\./,
+    )?.[1];
+    expect(priceClass).toBeDefined();
+    expect(caveatClass).toBeDefined();
+    expect(priceClass).not.toBe(caveatClass);
+  });
+
+  it("separates free today from not open yet with their own headings", () => {
+    expect(html).toContain('<h2 id="pricing-available">Available now</h2>');
+    expect(html).toContain('<h2 id="pricing-not-open">Not open yet</h2>');
+    expect(html.indexOf("pricing-available")).toBeLessThan(
+      html.indexOf("pricing-not-open"),
+    );
   });
 
   it("bills for audio processed, not submitted", () => {
@@ -31,7 +68,7 @@ describe("pricing page", () => {
   it("states that the API is not open and offers the waitlist", () => {
     expect(pricingText).toMatch(/API is not open yet/i);
     expect(pricingText).toMatch(/join the waitlist/i);
-    expect(renderToStaticMarkup(<PricingPage />)).toContain('href="/waitlist"');
+    expect(html).toContain('href="/waitlist"');
   });
 
   it("does not offer the API for use now", () => {
