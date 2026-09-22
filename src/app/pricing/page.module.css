@@ -1,50 +1,70 @@
 .pricing {
   display: grid;
-  gap: var(--section-gap);
+  gap: var(--space-8);
 }
-.pricing h1 {
+.intro h1 {
   margin: 0;
 }
-
-/* A region's heading names its availability. The statements below each carry
-   the same word as the first words of the sentence, so the heading and the
-   statement agree and a visitor can stop at the heading. */
-.region h2 {
-  margin: 0 0 var(--space-4);
+.intro p {
+  margin: var(--space-4) 0 0;
+  font-size: var(--text-lg);
 }
-.region p {
+.offer {
+  display: grid;
+  gap: var(--space-6);
+  padding-top: var(--space-8);
+  border-top: 1px solid var(--color-border);
+}
+.offerHeading h2 {
   margin: 0;
 }
-.region p + p {
+.offerHeading .status {
+  margin: var(--space-2) 0 0;
+  color: var(--color-muted);
+  font-size: var(--text-sm);
+}
+.details {
+  min-width: 0;
+}
+.details p {
+  margin: 0;
+}
+.details p + p {
   margin-top: var(--space-4);
 }
-
-/* The price is the one figure the page exists to show: the only element at a
-   heading size, in the serif the product sets transcripts in, bounded by rules
-   like a line on a printed price sheet. */
-.price {
-  padding-block: var(--space-4);
-  border-block: 1px solid var(--color-border);
-  font-family: var(--font-serif);
-  font-size: var(--text-2xl);
-  font-weight: var(--weight-heading);
-  line-height: var(--leading-heading);
-  letter-spacing: var(--tracking-heading);
+.action {
+  display: grid;
+  justify-items: start;
+  gap: var(--space-3);
+  margin-top: var(--space-6);
 }
-
-/* "Prices may change." is a condition on the price, not another paragraph, so
-   it sits against the price line rather than spacing away with the prose. */
-.price + .caveat {
-  margin-top: var(--space-2);
-}
+.note,
 .caveat {
   color: var(--color-muted);
   font-size: var(--text-sm);
 }
-
-/* A definition is supporting prose about the price: a rule and an indent show
-   it belongs to the statement above it. */
-.definition {
+.price {
+  font-family: var(--font-serif);
+  font-size: var(--text-xl);
+  font-weight: var(--weight-heading);
+  line-height: var(--leading-heading);
+  letter-spacing: var(--tracking-heading);
+}
+/* The caveat qualifies the price directly, before any billing detail. */
+.price + .caveat {
+  margin-top: var(--space-2);
+}
+.upgrade {
+  margin-top: var(--space-6);
   padding-inline-start: var(--space-4);
   border-inline-start: 1px solid var(--color-border);
+}
+.upgrade h3 {
+  margin: 0 0 var(--space-2);
+  font-size: var(--text-lg);
+}
+@media (min-width: 40rem) {
+  .offer {
+    grid-template-columns: 1fr 2fr;
+  }
 }

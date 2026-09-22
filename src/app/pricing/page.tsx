@@ -1,58 +1,68 @@
 import type { Metadata } from "next";
 import Link from "next/link";
-import { AVAILABILITY } from "@/lib/content";
+import { AVAILABILITY, PLAYGROUND_CTA } from "@/lib/content";
 import { pageMetadata } from "@/lib/page-metadata";
 import { PRICING, type PricingBlock, type PricingRegion } from "@/lib/pricing";
+import chrome from "@/design/site-chrome.module.css";
 import styles from "./page.module.css";
 
 export const metadata: Metadata = pageMetadata("/pricing", PRICING.title);
 
-// The page's structure, in reading order. The headings are the shared
-// availability words, so a visitor can see what works today before any prose;
-// the price sits in the planned region, above the statements that qualify it.
-const REGIONS: readonly {
-  id: string;
-  region: PricingRegion;
-  heading: string;
-}[] = [
-  {
-    id: "pricing-available",
-    region: "available",
-    heading: AVAILABILITY.availableNow,
-  },
-  {
-    id: "pricing-planned",
-    region: "planned",
-    heading: AVAILABILITY.planned,
-  },
-  {
-    id: "pricing-not-open",
-    region: "notOpen",
-    heading: AVAILABILITY.notOpenYet,
-  },
-];
-
 export default function PricingPage() {
   return (
     <div className={styles.pricing}>
-      <h1>{PRICING.title}</h1>
-      {REGIONS.map(({ id, region, heading }) => (
-        <section className={styles.region} aria-labelledby={id} key={region}>
-          <h2 id={id}>{heading}</h2>
-          {PRICING.blocks
-            .filter((block) => block.region === region)
-            .map((block) => (
-              <PricingStatement block={block} key={block.text} />
-            ))}
-          {region === "notOpen" ? (
-            <p>
-              <Link href="/waitlist">Join the API waitlist</Link>
+      <div className={styles.intro}>
+        <h1>{PRICING.title}</h1>
+        <p>{PRICING.intro}</p>
+      </div>
+      <section className={styles.offer} aria-labelledby="pricing-available">
+        <div className={styles.offerHeading}>
+          <h2 id="pricing-available">Free playground</h2>
+          <p className={styles.status}>{AVAILABILITY.availableNow}</p>
+        </div>
+        <div className={styles.details}>
+          <PricingStatements region="available" />
+          <p>{PRICING.signIn}</p>
+          <div className={styles.action}>
+            <a
+              className={chrome.button}
+              href={PLAYGROUND_CTA.href}
+              aria-describedby="pricing-playground-note"
+            >
+              {PLAYGROUND_CTA.label}
+            </a>
+            <p id="pricing-playground-note" className={styles.note}>
+              {PLAYGROUND_CTA.note}
             </p>
-          ) : null}
-        </section>
-      ))}
+          </div>
+        </div>
+      </section>
+      <section className={styles.offer} aria-labelledby="pricing-planned">
+        <div className={styles.offerHeading}>
+          <h2 id="pricing-planned">API access</h2>
+          <p className={styles.status}>
+            {AVAILABILITY.planned} — {AVAILABILITY.notOpenYet.toLowerCase()}
+          </p>
+        </div>
+        <div className={styles.details}>
+          <PricingStatements region="planned" />
+          <p>
+            <Link href="/waitlist">Join the API waitlist</Link>
+          </p>
+          <aside className={styles.upgrade} aria-labelledby="pricing-upgrade">
+            <h3 id="pricing-upgrade">Planned playground upgrade</h3>
+            <PricingStatements region="upgrade" />
+          </aside>
+        </div>
+      </section>
     </div>
   );
+}
+
+function PricingStatements({ region }: { region: PricingRegion }) {
+  return PRICING.blocks
+    .filter((block) => block.region === region)
+    .map((block) => <PricingStatement block={block} key={block.text} />);
 }
 
 function PricingStatement({ block }: { block: PricingBlock }) {
@@ -62,7 +72,6 @@ function PricingStatement({ block }: { block: PricingBlock }) {
     case "caveat":
       return <p className={styles.caveat}>{block.text}</p>;
     case "definition":
-      return <p className={styles.definition}>{block.text}</p>;
     case "availability":
       return <p>{block.text}</p>;
   }

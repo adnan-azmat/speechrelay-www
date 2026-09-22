@@ -1,6 +1,8 @@
 import { describe, expect, it } from "vitest";
 import { renderToStaticMarkup } from "react-dom/server";
 import PricingPage from "@/app/pricing/page";
+import { PLAYGROUND_CTA } from "@/lib/content";
+import chrome from "@/design/site-chrome.module.css";
 import { PRICING } from "@/lib/pricing";
 import { textOf } from "./helpers/html";
 
@@ -42,12 +44,42 @@ describe("pricing page", () => {
     expect(priceClass).not.toBe(caveatClass);
   });
 
-  it("separates free today from not open yet with their own headings", () => {
-    expect(html).toContain('<h2 id="pricing-available">Available now</h2>');
-    expect(html).toContain('<h2 id="pricing-not-open">Not open yet</h2>');
-    expect(html.indexOf("pricing-available")).toBeLessThan(
-      html.indexOf("pricing-not-open"),
+  it("puts the available playground before the separate future API offer", () => {
+    const sections = [
+      ...html.matchAll(/<section\b[^>]*>([\s\S]*?)<\/section>/g),
+    ].map((match) => match[1]);
+    expect(sections).toHaveLength(2);
+    expect(sections[0]).toContain(
+      '<h2 id="pricing-available">Free playground</h2>',
     );
+    expect(sections[0]).toContain("Available now");
+    expect(sections[0]).not.toMatch(/0\.90|4-speaker|waitlist/);
+    expect(sections[1]).toContain('<h2 id="pricing-planned">API access</h2>');
+    expect(textOf(sections[1] ?? "")).toContain("Planned — not open yet");
+    expect(sections[1]).toContain("$0.90");
+    expect(sections[1]).toContain('href="/waitlist"');
+    expect(sections[1]).toContain(
+      '<h3 id="pricing-upgrade">Planned playground upgrade</h3>',
+    );
+  });
+
+  it("offers one primary playground action with the sign-in and availability conditions", () => {
+    expect(pricingText).toContain("Start with the free playground.");
+    expect(html).toContain(
+      `class="${chrome.button}" href="${PLAYGROUND_CTA.href}" aria-describedby="pricing-playground-note"`,
+    );
+    expect(pricingText).toContain(PLAYGROUND_CTA.label);
+    expect(pricingText).toContain(
+      "Sign in with Google or GitHub to explore multi-talker transcription.",
+    );
+    expect(pricingText).toContain(PLAYGROUND_CTA.note);
+    expect(
+      html.match(new RegExp(`class="${chrome.button}"`, "g")),
+    ).toHaveLength(1);
+    expect(html.indexOf(PLAYGROUND_CTA.href)).toBeLessThan(
+      html.indexOf('href="/waitlist"'),
+    );
+    expect(pricingText).not.toMatch(/unlimited|few minutes|shortly|\bsoon\b/);
   });
 
   it("bills for audio processed, not submitted", () => {
@@ -100,8 +132,12 @@ describe("pricing page", () => {
     }
   });
 
-  it("does not name a competitor", () => {
-    expect(pricingText).not.toMatch(
+  it("names Google only as a sign-in provider and does not name a competitor", () => {
+    const withoutSignIn = pricingText.replace(
+      "Sign in with Google or GitHub to explore multi-talker transcription.",
+      "",
+    );
+    expect(withoutSignIn).not.toMatch(
       /deepgram|assembly|whisper|google|amazon|azure|openai/i,
     );
   });
