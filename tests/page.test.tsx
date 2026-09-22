@@ -42,12 +42,12 @@ describe("landing page", () => {
     expect(html.match(/<li\b/g)?.length).toBe(FEATURES.length);
   });
 
-  it("renders the recorded example as a static accessible transcript", () => {
+  it("renders the authored conversation as a static accessible transcript", () => {
     const html = renderToStaticMarkup(<Page />);
-    expect(html).toContain("Recorded example");
-    expect(html).toContain("The room is ready when you are.");
+    expect(html).toContain("Conversation transcript");
+    expect(html).toContain("Can we move the interview to Thursday?");
     expect(html).toContain("Join the API waitlist");
-    expect(html).toContain('aria-hidden="true"');
+    expect(html).toContain('data-speaker="noor"');
     expect(html).not.toContain("aria-live");
   });
 });

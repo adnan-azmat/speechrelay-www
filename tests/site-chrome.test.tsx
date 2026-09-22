@@ -263,3 +263,10 @@ describe("site chrome", () => {
     expect(html.match(/<h1>/g) ?? []).toHaveLength(1);
   });
 });
+
+it("marks only shared chrome for print hiding", () => {
+  const header = renderToStaticMarkup(<SiteHeader current="www" />);
+  const footer = renderToStaticMarkup(<SiteFooter current="www" />);
+  expect(header.match(/data-site-chrome="header"/g)).toHaveLength(1);
+  expect(footer.match(/data-site-chrome="footer"/g)).toHaveLength(1);
+});

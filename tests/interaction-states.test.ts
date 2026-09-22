@@ -54,7 +54,8 @@ describe("interaction states and restrained motion (#167)", () => {
 
   it("prints the paper surfaces without chrome and with external addresses", () => {
     const print = base.match(/@media print {([\s\S]*?)\n}/)?.[1] ?? "";
-    expect(print).toContain("header,\n  footer {\n    display: none;");
+    expect(print).toContain("[data-site-chrome] {\n    display: none;");
+    expect(print).not.toMatch(/(?:^|[},])\s*(?:header|footer)\s*[,{]/);
     expect(print).toContain("background: #fff");
     expect(print).toContain('a[href^="http"]::after');
     expect(print).toContain('content: " (" attr(href) ")";');

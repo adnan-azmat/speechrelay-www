@@ -1,46 +1,47 @@
-import { readFileSync } from "node:fs";
 import { describe, expect, it } from "vitest";
 import { renderToStaticMarkup } from "react-dom/server";
 import {
-  RECORDED_TRANSCRIPT,
+  CONVERSATION_TRANSCRIPT,
   RecordedTranscriptReplay,
 } from "@/design/transcript-replay";
 import { textOf } from "./helpers/html";
 
-const css = readFileSync(
-  new URL("../src/design/transcript-replay.module.css", import.meta.url),
-  "utf8",
-);
-
-describe("recorded transcript replay", () => {
-  it("keeps the complete exchange available without announcing animation", () => {
+describe("authored conversation illustration", () => {
+  it("renders returning speakers and overlap once in document order", () => {
     const html = renderToStaticMarkup(<RecordedTranscriptReplay />);
-
-    expect(html).toContain("Recorded example");
-    for (const turn of RECORDED_TRANSCRIPT) {
-      expect(html).toContain(turn.speaker);
-      expect(html).toContain(turn.words.join(" "));
+    const text = textOf(html);
+    let previous = -1;
+    for (const turn of CONVERSATION_TRANSCRIPT) {
+      const position = text.indexOf(turn.text);
+      expect(position).toBeGreaterThan(previous);
+      expect(text.indexOf(turn.text, position + 1)).toBe(-1);
+      expect(html).toContain(`data-turn="${turn.id}"`);
+      previous = position;
     }
-    expect(html).toContain('aria-hidden="true"');
-    expect(html).not.toContain("aria-live");
+    expect(new Set(CONVERSATION_TRANSCRIPT.map((turn) => turn.id)).size).toBe(
+      6,
+    );
+    expect(html.match(/data-speaker="mara"/g)).toHaveLength(2);
+    expect(html.match(/data-speaker="jon"/g)).toHaveLength(3);
+    expect(text).toContain("Speaking at the same time");
+    expect(text).toContain("Noor");
+    expect(text).toContain("The free playground supports two speakers.");
+    expect(html).not.toMatch(/aria-hidden|aria-live|Recorded example/);
   });
 
-  it("keeps spaces between words in the animated visual layer", () => {
-    const html = renderToStaticMarkup(<RecordedTranscriptReplay />);
-    const stage = html.match(
-      /<div class="[^"]*stage[^"]*"[^>]*>([\s\S]*?)<\/div><\/div><div class="[^"]*srOnly/,
-    )?.[1];
-
-    expect(stage).toBeDefined();
-    const visibleText = textOf(stage ?? "").replace(/\s+/g, " ");
-    for (const turn of RECORDED_TRANSCRIPT) {
-      expect(visibleText).toContain(turn.words.join(" "));
-    }
-  });
-
-  it("shows the full text and stops animation when motion is reduced", () => {
-    expect(css).toMatch(/prefers-reduced-motion:\s*reduce/);
-    expect(css).toMatch(/\.word\s*\{[\s\S]*?animation:\s*none;/);
-    expect(css).toMatch(/opacity:\s*1;/);
+  it("keeps the playground illustration within its current speaker limit", () => {
+    const html = renderToStaticMarkup(
+      <RecordedTranscriptReplay variant="playground" />,
+    );
+    const text = textOf(html);
+    expect(
+      new Set(
+        [...html.matchAll(/data-speaker="([^"]+)"/g)].map((match) => match[1]),
+      ),
+    ).toEqual(new Set(["mara", "jon"]));
+    expect(text).toContain("Two works. I’ll send the invite.");
+    expect(text).toContain("Illustrative conversation.");
+    expect(text).not.toContain("Noor");
+    expect(text).toContain("Conversation transcript");
   });
 });
