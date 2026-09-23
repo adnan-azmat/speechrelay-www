@@ -153,6 +153,10 @@ describe("the product group and the legal links (#179, #177)", () => {
         href: "https://www.speechrelay.online/terms",
         label: "Terms of Service",
       },
+      {
+        href: "https://www.speechrelay.online/dpa",
+        label: "Data Processing Addendum",
+      },
     ]);
   });
 });
@@ -196,8 +200,26 @@ describe("account state in the chrome (#185)", () => {
 
   it("gives the footer a way on, not just the product's name", () => {
     const footer = renderToStaticMarkup(<SiteFooter current="docs" />);
-    expect(footer.match(/<a /g) ?? []).toHaveLength(DESTINATIONS.length);
+    expect(footer.match(/<a /g) ?? []).toHaveLength(DESTINATIONS.length + 1);
     expect(markerFor(footer, siteHref("docs"))).toBeDefined();
+  });
+
+  it("ends the footer's routes with access: Sign in, or what the site passes (#185)", () => {
+    const access = (html: string) =>
+      html.match(/<nav aria-label="Access">([\s\S]*?)<\/nav>/)?.[1] ?? "";
+    expect(
+      access(renderToStaticMarkup(<SiteFooter current="docs" />)),
+    ).toContain(`<a href="${siteHref("app")}/signin">Sign in</a>`);
+    expect(
+      access(
+        renderToStaticMarkup(
+          <SiteFooter
+            current="app"
+            access={{ href: "/dashboard", label: "Dashboard" }}
+          />,
+        ),
+      ),
+    ).toContain('<a href="/dashboard">Dashboard</a>');
   });
 
   it("renders the legal links it is given, which every consumer passes (#177)", () => {
@@ -224,6 +246,23 @@ describe("one column system (#114)", () => {
   const tokens = design("tokens.css");
   const column =
     "width: min(100% - 2 * var(--page-gutter), var(--layout-page));";
+
+  it("holds the footer at the viewport bottom on a short page (#185)", () => {
+    // The body is a column at least one small viewport tall and main takes the
+    // slack; without both, a 404 leaves the footer halfway up the screen.
+    const base = design("base.css");
+    const body = base.slice(
+      base.indexOf("body {"),
+      base.indexOf("}", base.indexOf("body {")),
+    );
+    expect(body).toMatch(/min-height:\s*100svh/);
+    expect(body).toMatch(/flex-direction:\s*column/);
+    const main = base.slice(
+      base.indexOf("main {"),
+      base.indexOf("}", base.indexOf("main {")),
+    );
+    expect(main).toMatch(/flex:\s*1 0 auto/);
+  });
 
   it("gives the chrome and the page the same column", () => {
     // The defect this guards: chrome on one width and content on another, so
