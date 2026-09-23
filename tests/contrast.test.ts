@@ -134,6 +134,53 @@ describe.each([
   });
 });
 
+describe("the documented contrast table (#168)", () => {
+  // The floors above pass while a documented figure goes stale, so the table
+  // in DESIGN_PRINCIPLES.md is compared with the measurement itself.
+  const principles = readFileSync(
+    join(process.cwd(), "src/design", "DESIGN_PRINCIPLES.md"),
+    "utf8",
+  );
+  const rows = [
+    ...principles.matchAll(/^\| (.+?) +\| ([\d.]+):1 +\| ([\d.]+):1 +\|/gm),
+  ];
+
+  function worst(tokens: Record<string, string>, names: string[]): number {
+    return Math.min(
+      ...names.flatMap((name) =>
+        SURFACES.map((surface) =>
+          ratio(value(tokens, name), value(tokens, surface)),
+        ),
+      ),
+    );
+  }
+
+  function measure(label: string, tokens: Record<string, string>): number {
+    const fill = FILLS.find(([, i]) => label.startsWith(`\`${i}\` on `));
+    if (fill) return ratio(value(tokens, fill[1]), value(tokens, fill[0]));
+    if (label.startsWith("eight speakers"))
+      return worst(
+        tokens,
+        Array.from({ length: 8 }, (_, i) => `--color-speaker-${i + 1}`),
+      );
+    const name = label.match(/^`(--color-[a-z-]+)`$/)?.[1];
+    if (!name) throw new Error(`unrecognised table row: ${label}`);
+    return worst(tokens, [name]);
+  }
+
+  it("finds the table", () => {
+    expect(rows.length).toBeGreaterThanOrEqual(10);
+  });
+
+  it.each(rows.map((row) => [row[1]!, row[2]!, row[3]!]))(
+    "%s matches its measurement",
+    (label, paperFigure, inkFigure) => {
+      expect(measure(label, paper).toFixed(2)).toBe(paperFigure);
+      expect(measure(label, ink).toFixed(2)).toBe(inkFigure);
+    },
+  );
+});
+
 describe("boundaries that must be perceived (#149)", () => {
   it("draws the shared table cell grid with the strong border", () => {
     // The grid is what says which value belongs to which row and column. It is
