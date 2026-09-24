@@ -28,16 +28,19 @@ export function LegalDocument({ document }: { document: LegalDocumentData }) {
           <p className={styles.effectiveDate}>{effectiveDate.text}</p>
         ) : null}
       </header>
-      <nav className={styles.contents} aria-label="Contents">
-        <p className={styles.contentsLabel}>Contents</p>
-        <ol>
-          {contents.map((heading) => (
-            <li key={heading.text}>
-              <a href={`#${headingId(heading.text)}`}>{heading.text}</a>
-            </li>
-          ))}
-        </ol>
-      </nav>
+      {/* A short document with no sections needs no contents list. */}
+      {contents.length > 0 ? (
+        <nav className={styles.contents} aria-label="Contents">
+          <p className={styles.contentsLabel}>Contents</p>
+          <ol>
+            {contents.map((heading) => (
+              <li key={heading.text}>
+                <a href={`#${headingId(heading.text)}`}>{heading.text}</a>
+              </li>
+            ))}
+          </ol>
+        </nav>
+      ) : null}
       <div className={styles.body}>
         {document.blocks.map((block, index) => renderBlock(block, index))}
       </div>

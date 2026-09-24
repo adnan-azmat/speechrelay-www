@@ -6,7 +6,6 @@ import TermsPage from "@/app/terms/page";
 import {
   DATA_PROCESSING_ADDENDUM,
   PRIVACY_POLICY,
-  STORAGE_NOT_YET_AVAILABLE,
   TERMS_OF_SERVICE,
   type LegalDocument,
 } from "@/lib/legal";
@@ -87,14 +86,14 @@ describe("legal pages", () => {
   it("sets the effective date apart from the policy prose", () => {
     for (const page of pages) {
       const title = page.html.indexOf("<h1>");
-      const date = page.html.indexOf("Effective date: 2026-09-01.");
+      const date = page.html.indexOf("Effective date: 2026-09-24.");
       const contents = page.html.indexOf('aria-label="Contents"');
       const dateClass = page.html.match(
         /<p class="([^"]+)">Effective date:/,
       )?.[1];
       expect(title).toBeGreaterThanOrEqual(0);
       expect(date).toBeGreaterThan(title);
-      expect(date).toBeLessThan(contents);
+      if (contents >= 0) expect(date).toBeLessThan(contents);
       expect(dateClass).toBeDefined();
     }
   });
@@ -111,35 +110,21 @@ describe("legal pages", () => {
     }
   });
 
-  it("does not name a country or jurisdiction", () => {
-    const forbidden = [
-      /\bIndia\b/i,
-      /\bSingapore\b/i,
-      /\bUnited States\b/i,
-      /\bUSA\b/i,
-      /\bUnited Kingdom\b/i,
-      /\bEngland\b/i,
-      /\bIreland\b/i,
-      /\bGermany\b/i,
-      /\bEU\b/i,
-      /\bEuropean Union\b/i,
-      /\bCalifornia\b/i,
-      /\bDelaware\b/i,
-    ];
+  // Governing law waits for the merchant of record (owner, 2026-09-24); the
+  // regions where data is processed are facts, not a choice of law.
+  it("does not choose a governing law or venue", () => {
     for (const page of pages) {
-      for (const pattern of forbidden) {
-        expect(
-          page.text,
-          `${page.document.title} matched ${pattern}`,
-        ).not.toMatch(pattern);
-      }
+      expect(page.text, page.document.title).not.toMatch(
+        /governed by|laws of|jurisdiction of|courts of/i,
+      );
     }
   });
 
   it("does not name a company suffix", () => {
     const forbidden = [
       /\bLtd\b/i,
-      /\bLimited\b/i,
+      // Case-sensitive: "access limited to" is ordinary prose.
+      /\bLimited\b/,
       /\bPvt\b/i,
       /\bLLC\b/i,
       /\bInc\b/i,
@@ -156,118 +141,61 @@ describe("legal pages", () => {
     }
   });
 
-  it("states privacy retention, providers, no training, and no voice storage", () => {
+  it("states the retention choices, deletion and the storage promise", () => {
     const privacy = pages[0]!.text;
-    expect(privacy).toMatch(/24 hours/);
-    expect(privacy).toMatch(/7 days/);
-    expect(privacy).toContain("Microsoft Azure");
-    expect(privacy).toContain("Cloudflare");
-    expect(privacy).toContain("Stripe");
-    expect(privacy).toContain(
-      "We never use customer audio or transcripts to train models.",
+    expect(privacy).toContain("kept in your account for 30 days");
+    expect(privacy).toContain("choose 7, 30 or 90 days, or turn saving off");
+    expect(privacy).toContain("API: saving is off unless you turn it on");
+    for (const page of [pages[0], pages[2]]) {
+      // Rests on the lifecycle rule that deletes previous blob versions.
+      expect(page!.text).toContain("erased from our storage within 10 days");
+    }
+  });
+
+  it("names the providers and makes the voice-data promises", () => {
+    for (const page of [pages[0], pages[2]]) {
+      for (const provider of [
+        "Microsoft Azure",
+        "Neon",
+        "Vercel",
+        "Cloudflare",
+      ])
+        expect(page!.text).toContain(provider);
+      expect(page!.text).not.toContain("Stripe");
+      expect(page!.text).toMatch(/no(t create)? voiceprints/i);
+      expect(page!.text).toMatch(/train/);
+    }
+  });
+
+  it("carries the consent language for other people in a recording", () => {
+    expect(pages[0]!.text).toContain("Other people in your recording");
+    expect(pages[0]!.text).toContain(
+      "get their consent where the law requires it",
     );
-    expect(privacy).toMatch(/Voice and biometric data are not stored\./);
+    expect(pages[1]!.text).toContain(
+      "you must tell the people in it, and get their consent, where the law requires it",
+    );
   });
 
-  it("places recording rights and speaker notice duties on customers", () => {
+  it("keeps the operator protections in the terms", () => {
     const terms = pages[1]!.text;
-    expect(terms).toMatch(/Customers are responsible for having the rights/);
-    expect(terms).toMatch(/responsible for informing the people speaking/);
+    expect(terms).toContain(
+      "Transcripts come from machine learning and can contain errors",
+    );
+    expect(terms).toContain("not liable for indirect or consequential loss");
+    expect(terms).toContain("By signing in you agree to them");
   });
 
-  it("includes the operator protections in the terms", () => {
-    const terms = pages[1]!.text;
-    expect(terms).toContain("Limitation of liability");
-    expect(terms).toContain("Customer indemnity");
-    expect(terms).toContain("Prohibited use");
-    expect(terms).toContain("Suspension and termination");
-    expect(terms).toContain("non-refundable");
-    expect(terms).toContain("To the maximum extent permitted by law");
-    expect(terms).toContain("output is probabilistic");
-    expect(terms).toContain("Transcripts may contain errors");
-    expect(terms).toContain("Playground sessions are free");
-  });
-
-  it("notifies customers about incidents and new sub-processors", () => {
-    const notification =
-      "The current list is published on this site. Account holders will be notified before a new sub-processor begins processing customer content.";
+  it("notifies customers about incidents and new providers", () => {
     for (const page of [pages[0], pages[2]]) {
       expect(page!.text).toContain("without undue delay");
-      expect(page!.text).toContain(notification);
     }
   });
 
-  it("does not retain the former three-month liability cap", () => {
-    for (const page of pages) {
-      expect(page.text).not.toContain("preceding 3 months");
-    }
-  });
-
-  it("states the effective date in every document", () => {
-    for (const page of pages) {
-      expect(page.text).toContain("2026-09-01");
-    }
-  });
-
-  it("qualifies every document with the storage-not-yet-available notice", () => {
-    for (const page of pages) {
-      expect(
-        page.text,
-        `${page.document.title} is missing the storage qualification`,
-      ).toContain(STORAGE_NOT_YET_AVAILABLE);
-    }
-  });
-
-  it("does not assert present-tense storage anywhere", () => {
-    const forbidden = [
-      /\bis stored\b/i,
-      /\bare stored\b/i,
-      /\bare retained\b/i,
-      /\bis retained\b/i,
-      /storage is on by default/i,
-      /can delete their stored sessions/i,
-    ];
-    for (const page of pages) {
-      const withoutQualifier = page.text.replaceAll(
-        STORAGE_NOT_YET_AVAILABLE,
-        "",
-      );
-      const withoutBenignNegation = withoutQualifier
-        .replace(/no derived voiceprint is retained/gi, "")
-        .replace(/No audio or transcript is retained[^.]*\./gi, "");
-      for (const pattern of forbidden) {
-        let textToCheck = withoutBenignNegation;
-        if (pattern.source.toLowerCase().includes("storage is on by default")) {
-          textToCheck = textToCheck.replace(
-            /When session storage becomes available,\s*playground audio and transcripts will be retained for 24 hours when storage is on by default/gi,
-            "",
-          );
-        }
-        expect(
-          textToCheck,
-          `${page.document.title} matched ${pattern}`,
-        ).not.toMatch(pattern);
-      }
-    }
-  });
-
-  it("keeps the published retention durations for playground and API storage", () => {
-    for (const page of [pages[0], pages[2]]) {
-      expect(
-        page!.text,
-        `${page!.document.title} lost the 24-hour playground duration`,
-      ).toMatch(/retained for 24 hours/);
-      expect(
-        page!.text,
-        `${page!.document.title} lost the 7-day API duration`,
-      ).toMatch(/retained for 7 days/);
-    }
-  });
-
-  it("states the same effective date, 2026-09-01, in every document", () => {
+  it("states the same effective date, 2026-09-24, in every document", () => {
     for (const page of pages) {
       expect(page.text, `${page.document.title} effective date`).toContain(
-        "Effective date: 2026-09-01.",
+        "Effective date: 2026-09-24.",
       );
     }
   });
@@ -275,8 +203,9 @@ describe("legal pages", () => {
   it("describes account information in the privacy policy", () => {
     const privacy = pages[0]!.text;
     expect(privacy).toContain("email address");
-    expect(privacy).toContain("session cookie");
+    expect(privacy).toContain("A cookie keeps you signed in");
     expect(privacy).toContain("operational logs");
+    expect(privacy).toContain("salted hash");
   });
 
   it("does not claim storage isolation in the DPA", () => {

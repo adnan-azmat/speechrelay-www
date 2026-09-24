@@ -202,7 +202,7 @@ Write "two speakers", never "2". Docs allows protocol numbers, so copy that pass
 A CTA to a sibling SpeechRelay origin passes the content policy (it checks origins); the limit itself must stay in words.
 
 **`src/lib/legal.ts` is live on `/privacy`, `/terms` and `/dpa`, and a push publishes it.**
-Its 24-hour / 7-day durations are deliberately stale until #99's final commit; wording changes need the owner's approval.
+It states the live storage behaviour (30-day default; 7, 30, 90 days or Off; erased within 10 days, which rests on the lifecycle rule for previous blob versions in `dicon_serve`). Wording changes need the owner's approval, and every published duration changes in one commit or none.
 
 **This repository supplies `src/design/` to the other four front ends.**
 After changing a file here run `node scripts/vendor-pin.mjs rehash`, commit, then `update --supplier ../speechrelay-www` in every consumer.
