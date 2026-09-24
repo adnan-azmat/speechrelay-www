@@ -4,6 +4,7 @@ import { beforeEach, describe, expect, it, vi } from "vitest";
 import { renderToStaticMarkup } from "react-dom/server";
 import {
   AccountSignIn,
+  AccountSignedIn,
   SiteFooter,
   SiteHeader,
   SiteLockup,
@@ -308,4 +309,34 @@ it("marks only shared chrome for print hiding", () => {
   const footer = renderToStaticMarkup(<SiteFooter current="www" />);
   expect(header.match(/data-site-chrome="header"/g)).toHaveLength(1);
   expect(footer.match(/data-site-chrome="footer"/g)).toHaveLength(1);
+});
+
+// #235: control signs out with a POST; the chrome renders that button so it
+// takes the same class as the Dashboard link beside it.
+describe("the signed-in account actions", () => {
+  it("renders a form action as a POST button styled like the account links", () => {
+    const html = renderToStaticMarkup(
+      <AccountSignedIn
+        name="Ada"
+        dashboardHref="/dashboard"
+        signOutAction={async () => {}}
+      />,
+    );
+    const linkClass = html.match(/<a class="([^"]+)" href="\/dashboard"/)?.[1];
+    const buttonClass = html.match(
+      /<button class="([^"]+)" type="submit"/,
+    )?.[1];
+    expect(linkClass).toBeTruthy();
+    expect(buttonClass?.split(" ")).toContain(linkClass);
+    expect(html).toContain("<form");
+    expect(html).not.toMatch(/<a [^>]*>Sign out/);
+  });
+
+  it("renders a sign-out link when given an href", () => {
+    const html = renderToStaticMarkup(
+      <AccountSignedIn name={null} dashboardHref="/d" signOutHref="/out" />,
+    );
+    expect(html).toMatch(/<a class="[^"]+" href="\/out">Sign out<\/a>/);
+    expect(html).not.toContain("<form");
+  });
 });
