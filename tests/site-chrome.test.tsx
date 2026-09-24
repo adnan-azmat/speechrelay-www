@@ -57,16 +57,23 @@ describe("the site nav's current marker (#135)", () => {
 
   it("marks the current site as the page only on that site's index route", () => {
     const index = renderToStaticMarkup(
-      <SiteNavList current="www" currentPath="/" label="Site" />,
+      <SiteNavList current="docs" currentPath="/" label="Site" />,
     );
-    expect(markerFor(index, siteHref("www"))).toBe("page");
+    expect(markerFor(index, siteHref("docs"))).toBe("page");
 
     // On any other page of the site the link leaves the page, so it is the
     // current item in the set, never the current page.
     const subPage = renderToStaticMarkup(
-      <SiteNavList current="www" currentPath="/privacy" label="Site" />,
+      <SiteNavList current="docs" currentPath="/quickstart" label="Site" />,
     );
-    expect(markerFor(subPage, siteHref("www"))).toBe("true");
+    expect(markerFor(subPage, siteHref("docs"))).toBe("true");
+  });
+
+  it("marks nothing on the marketing home, which the lock-up already links", () => {
+    const home = renderToStaticMarkup(
+      <SiteNavList current="www" currentPath="/" label="Site" />,
+    );
+    expect(home).not.toContain("aria-current");
   });
 
   it("marks no other site's link", () => {
@@ -89,8 +96,6 @@ describe("the site nav's current marker (#135)", () => {
       <SiteNavList current="www" currentPath="/pricing" label="Site" />,
     );
     expect(markerFor(onPricing, pricing.href)).toBe("page");
-    // The marketing root is the current item of the set, not the page.
-    expect(markerFor(onPricing, siteHref("www"))).toBe("true");
 
     const elsewhere = renderToStaticMarkup(
       <SiteNavList current="www" currentPath="/privacy" label="Site" />,
@@ -99,19 +104,19 @@ describe("the site nav's current marker (#135)", () => {
   });
 
   it("takes the marker from the pathname hook in the served chrome", () => {
-    usePathname.mockReturnValue("/waitlist");
+    usePathname.mockReturnValue("/quickstart");
     expect(
       markerFor(
-        renderToStaticMarkup(<SiteHeader current="www" />),
-        siteHref("www"),
+        renderToStaticMarkup(<SiteHeader current="docs" />),
+        siteHref("docs"),
       ),
     ).toBe("true");
 
     usePathname.mockReturnValue("/");
     expect(
       markerFor(
-        renderToStaticMarkup(<SiteHeader current="www" />),
-        siteHref("www"),
+        renderToStaticMarkup(<SiteHeader current="docs" />),
+        siteHref("docs"),
       ),
     ).toBe("page");
   });
@@ -136,11 +141,13 @@ describe("the product group and the legal links (#179, #177)", () => {
     expect(nav).not.toContain("status.speechrelay.online");
   });
 
-  it("links every live surface except the dashboard, and never status", () => {
+  it("links every live surface except home and the dashboard, and never status", () => {
+    // Home is the lock-up's link and the dashboard is the account slot's, so
+    // neither is repeated in the nav (owner, 2026-09-24; #179).
     const linked = new Set(DESTINATIONS.map((entry) => entry.site));
     for (const site of SITES)
       expect(linked.has(site.id), site.label).toBe(
-        site.live && site.id !== "app",
+        site.live && site.id !== "app" && site.id !== "www",
       );
   });
 
@@ -200,9 +207,21 @@ describe("account state in the chrome (#185)", () => {
   });
 
   it("gives the footer a way on, not just the product's name", () => {
+    // The lock-up home, every destination and the access route.
     const footer = renderToStaticMarkup(<SiteFooter current="docs" />);
-    expect(footer.match(/<a /g) ?? []).toHaveLength(DESTINATIONS.length + 1);
+    expect(footer.match(/<a /g) ?? []).toHaveLength(DESTINATIONS.length + 2);
+    expect(footer).toContain(`href="${siteHref("www")}"`);
     expect(markerFor(footer, siteHref("docs"))).toBeDefined();
+  });
+
+  it("sets the legal pages apart from the routes, after them (owner, 2026-09-24)", () => {
+    const footer = renderToStaticMarkup(
+      <SiteFooter current="docs" legalLinks={LEGAL_LINKS} />,
+    );
+    const legal = footer.indexOf('aria-label="Legal"');
+    expect(legal).toBeGreaterThan(footer.indexOf('aria-label="Access"'));
+    expect(footer.slice(0, legal)).toMatch(/footerMain/);
+    expect(footer.slice(legal - 60, legal)).toMatch(/footerLegal/);
   });
 
   it("ends the footer's routes with access: Sign in, or what the site passes (#185)", () => {
