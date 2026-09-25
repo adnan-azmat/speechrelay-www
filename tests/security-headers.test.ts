@@ -54,15 +54,10 @@ describe("security response headers (#125)", () => {
     expect(csp).not.toContain("unsafe-eval");
   });
 
-  it("ships the strict script policy as report-only while no nonce exists", async () => {
-    const csp = valueOf(
-      await headerRules(),
-      "Content-Security-Policy-Report-Only",
-    );
-    expect(csp).toContain("default-src 'self'");
-    expect(csp).toContain("script-src 'self'");
-    expect(scriptDirective(csp)).not.toContain("unsafe-inline");
-    expect(scriptDirective(csp)).not.toContain("unsafe-eval");
+  it("sends no report-only policy, since the strict one is enforced (#228)", async () => {
+    expect(
+      valueOf(await headerRules(), "Content-Security-Policy-Report-Only"),
+    ).toBeUndefined();
   });
 });
 

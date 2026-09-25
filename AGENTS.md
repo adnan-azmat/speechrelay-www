@@ -117,10 +117,10 @@ every absolute URL.
    is wrong for this repository.
 5. **This repository is the supplier of the shared front-end files.** The other
    four front ends copy `src/design/` and `scripts/session-doctor.mjs`,
-   `scripts/check-text-hygiene.mjs` and `scripts/vendor-pin.mjs` from a
-   committed revision of this repository. After changing any of them, run
-   `node scripts/vendor-pin.mjs rehash`, commit here, and only then update the
-   consumers. Read `src/design/README.md` before changing the design system.
+   `scripts/check-text-hygiene.mjs`, `scripts/vendor-pin.mjs` and
+   `scripts/csp-hashes.mjs` from a committed revision of this repository.
+   After changing any of them, run `node scripts/vendor-pin.mjs rehash`, commit
+   here, and only then update the consumers. Read `src/design/README.md` before changing the design system.
 6. **Read `src/design/DESIGN_PRINCIPLES.md` before any front-end work here.**
    It is the standard every UI or UX change is reviewed against — the hard
    invariants, typography, colour, spacing, motion, interface writing and the
@@ -212,6 +212,9 @@ It finished clean with a longer budget; rerun before calling it a failure.
 
 **ESLint's `no-redeclare` rejects a component and an imported type with the same name.**
 TypeScript keeps value and type namespaces apart, but `eslint-config-next`'s base rule does not: `export function LegalDocument` beside `import type { LegalDocument }` fails `pnpm lint`. Alias the type import.
+
+**The strict script CSP is a per-page `<meta>` written after the build (#228).**
+`pnpm build` runs `scripts/csp-hashes.mjs`, which hashes each prerendered page's inline scripts into the policy from `csp-policy.mjs`. A route that stops being prerendered gets no strict policy, and a script placed before `<meta charSet>` fails the build. `next dev` never runs it.
 
 **Pages export their full title from `pageTitle()`; the root layout has no `title.template`.**
 A template would append the site name a second time, and `tests/titles.test.ts` reads each page's `metadata.title` as the rendered title (#128).

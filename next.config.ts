@@ -1,30 +1,16 @@
 import type { NextConfig } from "next";
 
-// The enforced policy carries only directives that cannot break a statically
-// prerendered Next page. Next injects an inline bootstrap script into every
+// The header carries only directives that cannot break a statically
+// prerendered Next page. Next injects inline bootstrap scripts into every
 // document, and a nonce would force every route to render dynamically, which
-// #160 deliberately avoids. The strict script policy therefore ships in
-// `Content-Security-Policy-Report-Only` (below) so it is observable without
-// breaking the page; move it into the enforced header once a nonce or hash
-// pipeline exists (#125).
+// #160 deliberately avoids. The strict script policy is enforced per page by
+// a `<meta>` holding that page's script hashes, written after the build by
+// `scripts/csp-hashes.mjs` from `csp-policy.mjs` (#228).
 const ENFORCED_CSP = [
   "base-uri 'self'",
   "object-src 'none'",
   "frame-ancestors 'none'",
   "form-action 'self'",
-].join("; ");
-
-const REPORT_ONLY_CSP = [
-  "default-src 'self'",
-  "script-src 'self'",
-  "style-src 'self' 'unsafe-inline'",
-  "img-src 'self' data:",
-  "font-src 'self'",
-  "connect-src 'self'",
-  "object-src 'none'",
-  "base-uri 'self'",
-  "form-action 'self'",
-  "frame-ancestors 'none'",
 ].join("; ");
 
 const SECURITY_HEADERS = [
@@ -44,7 +30,6 @@ const SECURITY_HEADERS = [
       "camera=(), microphone=(), geolocation=(), payment=(), usb=(), browsing-topics=()",
   },
   { key: "Content-Security-Policy", value: ENFORCED_CSP },
-  { key: "Content-Security-Policy-Report-Only", value: REPORT_ONLY_CSP },
 ];
 
 // Prerendered documents change only on deploy. A short browser fresh window

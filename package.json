@@ -8,7 +8,7 @@
     "doctor": "node scripts/session-doctor.mjs",
     "text-hygiene": "node scripts/check-text-hygiene.mjs",
     "check-bundle": "node scripts/check-bundle-budget.mjs",
-    "build": "next build --webpack",
+    "build": "next build --webpack && node scripts/csp-hashes.mjs",
     "format": "prettier --write .",
     "format:check": "prettier --check .",
     "lint": "eslint src tests eslint.config.mjs",
