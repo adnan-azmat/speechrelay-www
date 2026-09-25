@@ -11,7 +11,13 @@
 // and so before any script. The response header keeps the directives a meta
 // policy cannot carry (`frame-ancestors`).
 //
-//   node scripts/csp-hashes.mjs    rewrite .next/server/app/**/*.html
+//   node scripts/csp-hashes.mjs    rewrite every prerendered HTML page
+//
+// On Vercel, Next's build adapter copies the pages into `.vercel/output`
+// inside `next build` ("Running onBuildComplete from Vercel"), before this
+// runs, so those copies are rewritten too; elsewhere the copy happens later,
+// from pages that already carry the policy, and they are skipped. The
+// static 404 and 500 pages come from `.next/server/pages`.
 //
 // The directives come from `csp-policy.mjs` at the repository root, which
 // `next.config.ts` reads too. Vendored from speechrelay-www; change it there.
@@ -21,7 +27,7 @@ import { join, relative, resolve } from "node:path";
 import { pathToFileURL } from "node:url";
 
 const root = process.cwd();
-const appDir = resolve(root, ".next/server/app");
+const PAGE_ROOTS = [".next/server", ".vercel/output"];
 const { STRICT_CSP } = await import(
   pathToFileURL(resolve(root, "csp-policy.mjs")).href
 );
@@ -31,7 +37,13 @@ const MARKER = 'http-equiv="Content-Security-Policy"';
 const SCRIPT = /<script\b([^>]*)>([\s\S]*?)<\/script>/gi;
 
 function htmlFiles(dir) {
-  return readdirSync(dir).flatMap((name) => {
+  let names;
+  try {
+    names = readdirSync(dir);
+  } catch {
+    return [];
+  }
+  return names.flatMap((name) => {
     const path = join(dir, name);
     if (statSync(path).isDirectory()) return htmlFiles(path);
     return name.endsWith(".html") ? [path] : [];
@@ -75,22 +87,18 @@ export function withPolicy(html, directives = STRICT_CSP) {
 }
 
 if (import.meta.url === pathToFileURL(process.argv[1] ?? "").href) {
-  let files;
-  try {
-    files = htmlFiles(appDir);
-  } catch {
-    files = [];
-  }
+  const files = PAGE_ROOTS.flatMap((dir) => htmlFiles(resolve(root, dir)));
   // A build that produced no prerendered page would otherwise pass silently
   // and ship without the policy.
-  if (files.length === 0) {
-    console.error(`csp-hashes: no prerendered HTML under ${appDir}`);
+  if (!files.some((file) => file.includes("/.next/server/app/"))) {
+    console.error("csp-hashes: no prerendered HTML under .next/server/app");
     process.exit(1);
   }
   let failed = false;
   for (const file of files) {
     const name = relative(root, file);
     const html = readFileSync(file, "utf8");
+    if (html.includes(MARKER)) continue;
     try {
       writeFileSync(file, withPolicy(html));
       console.log(
