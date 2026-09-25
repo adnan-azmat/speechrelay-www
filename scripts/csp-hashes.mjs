@@ -13,11 +13,12 @@
 //
 //   node scripts/csp-hashes.mjs    rewrite every prerendered HTML page
 //
-// On Vercel, Next's build adapter copies the pages into `.vercel/output`
-// inside `next build` ("Running onBuildComplete from Vercel"), before this
-// runs, so those copies are rewritten too; elsewhere the copy happens later,
-// from pages that already carry the policy, and they are skipped. The
-// static 404 and 500 pages come from `.next/server/pages`.
+// On Vercel, Next's build adapter copies the pages into `/vercel/output`
+// inside `next build` ("Running onBuildComplete from Vercel", then "Build
+// Completed in /vercel/output"), before this runs, so those copies are
+// rewritten too. A local `vercel build` copies into `.vercel/output` later,
+// from pages that already carry the policy, and they are skipped. The static
+// 404 and 500 pages come from `.next/server/pages`.
 //
 // The directives come from `csp-policy.mjs` at the repository root, which
 // `next.config.ts` reads too. Vendored from speechrelay-www; change it there.
@@ -27,7 +28,11 @@ import { join, relative, resolve } from "node:path";
 import { pathToFileURL } from "node:url";
 
 const root = process.cwd();
-const PAGE_ROOTS = [".next/server", ".vercel/output"];
+const PAGE_ROOTS = [
+  ".next/server",
+  ".vercel/output",
+  ...(process.env.VERCEL === "1" ? ["/vercel/output"] : []),
+];
 const { STRICT_CSP } = await import(
   pathToFileURL(resolve(root, "csp-policy.mjs")).href
 );

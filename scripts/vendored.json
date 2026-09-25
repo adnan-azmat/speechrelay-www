@@ -5,7 +5,7 @@
   },
   "files": {
     "check-text-hygiene.mjs": "79d44496cf55c76485d14ad8bf837de86d18ad25d07803126f1ed30a3d14ac0d",
-    "csp-hashes.mjs": "d04a8423123f6a437a5e2f6d1813ae07e4711653df82dd4dec9bba75c3dd545e",
+    "csp-hashes.mjs": "d039b2cfeb1e62532fa0579157f358c6fc7e7bb2cace4844f82c4d59de839637",
     "session-doctor.mjs": "110a8c0dcb15e922eccf71340ed7c6b6b5cf09fd51091b6d9ede063df1b95a79",
     "vendor-pin.mjs": "d7d432aafa2308373ab364eb66c436807855ece1e9af9be15587d6eef73fe06d"
   }
