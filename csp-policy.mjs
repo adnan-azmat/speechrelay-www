@@ -8,7 +8,8 @@ export const STRICT_CSP = [
   "style-src 'self' 'unsafe-inline'",
   "img-src 'self' data:",
   "font-src 'self'",
-  "connect-src 'self'",
+  // The waitlist form posts to the app's /api/waitlist (src/lib/waitlist.ts).
+  "connect-src 'self' https://app.speechrelay.online",
   "object-src 'none'",
   "base-uri 'self'",
   "form-action 'self'",

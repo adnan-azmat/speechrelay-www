@@ -1,5 +1,7 @@
 import { describe, expect, it } from "vitest";
+import { STRICT_CSP } from "../csp-policy.mjs";
 import nextConfig from "../next.config";
+import { WAITLIST_ENDPOINT } from "../src/lib/waitlist";
 
 // The header rules are the whole product of #125 and #160; assert on the config
 // the server actually serves rather than on a copy of the strings.
@@ -58,6 +60,17 @@ describe("security response headers (#125)", () => {
     expect(
       valueOf(await headerRules(), "Content-Security-Policy-Report-Only"),
     ).toBeUndefined();
+  });
+});
+
+describe("the enforced page policy (#228)", () => {
+  // The report-only policy never saw this: nothing submitted the form while
+  // it was on, and an enforced connect-src without the app blocks the post.
+  it("lets the waitlist form reach its endpoint", () => {
+    const connect = STRICT_CSP.find((directive) =>
+      directive.startsWith("connect-src"),
+    );
+    expect(connect?.split(" ")).toContain(new URL(WAITLIST_ENDPOINT).origin);
   });
 });
 
