@@ -23,8 +23,11 @@ describe("csp-hashes (#228)", () => {
       .split("; ")
       .find((directive) => directive.startsWith("script-src"));
 
+    const base = STRICT_CSP.find((directive) =>
+      directive.startsWith("script-src"),
+    );
     expect(scriptSrc).toBe(
-      `script-src 'self' ${sha("self.__next_f.push([1])")} ${sha("boot()")}`,
+      `${base} ${sha("self.__next_f.push([1])")} ${sha("boot()")}`,
     );
     expect(scriptSrc).not.toMatch(/unsafe-inline|unsafe-eval/);
     expect(policy.split("; ")).toHaveLength(STRICT_CSP.length);

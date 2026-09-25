@@ -23,7 +23,13 @@
 // The directives come from `csp-policy.mjs` at the repository root, which
 // `next.config.ts` reads too. Vendored from speechrelay-www; change it there.
 import { createHash } from "node:crypto";
-import { readdirSync, readFileSync, statSync, writeFileSync } from "node:fs";
+import {
+  existsSync,
+  readdirSync,
+  readFileSync,
+  statSync,
+  writeFileSync,
+} from "node:fs";
 import { join, relative, resolve } from "node:path";
 import { pathToFileURL } from "node:url";
 
@@ -31,7 +37,7 @@ const root = process.cwd();
 const PAGE_ROOTS = [
   ".next/server",
   ".vercel/output",
-  ...(process.env.VERCEL === "1" ? ["/vercel/output"] : []),
+  ...(existsSync("/vercel/output") ? ["/vercel/output"] : []),
 ];
 const { STRICT_CSP } = await import(
   pathToFileURL(resolve(root, "csp-policy.mjs")).href
@@ -92,7 +98,13 @@ export function withPolicy(html, directives = STRICT_CSP) {
 }
 
 if (import.meta.url === pathToFileURL(process.argv[1] ?? "").href) {
-  const files = PAGE_ROOTS.flatMap((dir) => htmlFiles(resolve(root, dir)));
+  const files = PAGE_ROOTS.flatMap((dir) => {
+    const found = htmlFiles(resolve(root, dir));
+    // Says where the pages were looked for, so a deployment that serves them
+    // from somewhere else shows up in its build log.
+    console.log(`csp-hashes: ${dir}: ${found.length} HTML files`);
+    return found;
+  });
   // A build that produced no prerendered page would otherwise pass silently
   // and ship without the policy.
   if (!files.some((file) => file.includes("/.next/server/app/"))) {
