@@ -1,11 +1,12 @@
+import { join } from "node:path";
 import type { NextConfig } from "next";
 
 // The header carries only directives that cannot break a statically
 // prerendered Next page. Next injects inline bootstrap scripts into every
 // document, and a nonce would force every route to render dynamically, which
 // #160 deliberately avoids. The strict script policy is enforced per page by
-// a `<meta>` holding that page's script hashes, written after the build by
-// `scripts/csp-hashes.mjs` from `csp-policy.mjs` (#228).
+// a `<meta>` holding that page's script hashes, written at the end of the
+// build by the `scripts/csp-hashes.mjs` adapter from `csp-policy.mjs` (#228).
 const ENFORCED_CSP = [
   "base-uri 'self'",
   "object-src 'none'",
@@ -40,6 +41,7 @@ const SECURITY_HEADERS = [
 const DOCUMENT_CACHE = "public, max-age=300, stale-while-revalidate=86400";
 
 const nextConfig: NextConfig = {
+  adapterPath: join(process.cwd(), "scripts/csp-hashes.mjs"),
   // The workspace above this checkout holds a stray package-lock.json, which
   // makes Next's output file tracing warn and guess the wrong root (#160).
   outputFileTracingRoot: process.cwd(),

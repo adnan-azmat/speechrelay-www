@@ -213,8 +213,8 @@ It finished clean with a longer budget; rerun before calling it a failure.
 **ESLint's `no-redeclare` rejects a component and an imported type with the same name.**
 TypeScript keeps value and type namespaces apart, but `eslint-config-next`'s base rule does not: `export function LegalDocument` beside `import type { LegalDocument }` fails `pnpm lint`. Alias the type import.
 
-**The strict script CSP is a per-page `<meta>` written after the build (#228).**
-`pnpm build` runs `scripts/csp-hashes.mjs`, which hashes each prerendered page's inline scripts into the policy from `csp-policy.mjs`. A route that stops being prerendered gets no strict policy, and a script placed before `<meta charSet>` fails the build. `next dev` never runs it.
+**The strict script CSP is a per-page `<meta>` written by the build's adapter (#228).**
+`adapterPath` in `next.config.ts` is `scripts/csp-hashes.mjs`, which hashes each prerendered page's inline scripts into the policy from `csp-policy.mjs` in `onBuildComplete`, then calls Vercel's own adapter (`NEXT_ADAPTER_PATH`). A step after `next build` is too late on Vercel: the platform adapter has already taken its copies. A route that stops being prerendered gets no strict policy, and a script placed before `<meta charSet>` fails the build. `next dev` never runs it.
 
 **Pages export their full title from `pageTitle()`; the root layout has no `title.template`.**
 A template would append the site name a second time, and `tests/titles.test.ts` reads each page's `metadata.title` as the rendered title (#128).
