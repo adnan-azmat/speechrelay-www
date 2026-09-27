@@ -100,6 +100,13 @@ describe("pricing page", () => {
     expect(pricingText).not.toMatch(/2 speakers|4-speaker|paid upgrade/i);
   });
 
+  // Owner, 2026-09-27: the planned API price covers up to eight speakers.
+  it("prices every speaker count up to eight", () => {
+    expect(
+      pricingText.indexOf("covers every speaker count up to eight speakers"),
+    ).toBeGreaterThanOrEqual(0);
+  });
+
   it("states that the API is not open and offers the waitlist", () => {
     expect(pricingText).toMatch(/API is not open yet/i);
     expect(pricingText).toMatch(/join the waitlist/i);
@@ -112,7 +119,7 @@ describe("pricing page", () => {
 
   it("contains only the permitted numbers", () => {
     const numbers = new Set(pricingText.match(/\d+(?:\.\d+)?/g) ?? []);
-    expect(numbers).toEqual(new Set(["0.90", "4"]));
+    expect(numbers).toEqual(new Set(["0.90"]));
   });
 
   it("does not make a forbidden claim", () => {

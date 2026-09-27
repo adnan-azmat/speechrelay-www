@@ -43,7 +43,7 @@ export const PRICING: PricingDocument = {
     {
       kind: "definition",
       region: "planned",
-      text: "The planned price covers every speaker count up to 4 speakers.",
+      text: "The planned price covers every speaker count up to eight speakers.",
     },
     {
       kind: "definition",
