@@ -78,7 +78,7 @@ export const FEATURES: readonly Feature[] = [
     body: "Speech from several speakers in one conversation is transcribed and told apart.",
     status: "available",
     availability: AVAILABILITY.availableNow,
-    availabilityNote: `${AVAILABILITY.requiresSignIn}. The free playground supports recordings with up to two speakers.`,
+    availabilityNote: `${AVAILABILITY.requiresSignIn}. The free playground handles up to eight speakers per session, four at a time.`,
   },
   {
     title: "Target-speaker transcription",

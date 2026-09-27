@@ -54,15 +54,6 @@
 .price + .caveat {
   margin-top: var(--space-2);
 }
-.upgrade {
-  margin-top: var(--space-6);
-  padding-inline-start: var(--space-4);
-  border-inline-start: 1px solid var(--color-border);
-}
-.upgrade h3 {
-  margin: 0 0 var(--space-2);
-  font-size: var(--text-lg);
-}
 @media (min-width: 40rem) {
   .offer {
     grid-template-columns: 1fr 2fr;

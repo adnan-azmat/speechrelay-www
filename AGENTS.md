@@ -196,7 +196,7 @@ read-only) and `.claude/settings.json` (tool allow and deny lists).
 ## Traps
 
 **`tests/content-policy.test.tsx` forbids any digit in rendered home copy and metadata.**
-Write "two speakers", never "2". Docs allows protocol numbers, so copy that passes there can fail here.
+Write "eight speakers", never "8". Docs allows protocol numbers, so copy that passes there can fail here.
 
 **Keep availability in `FEATURES` data, pinned by `tests/availability.test.tsx`.**
 A CTA to a sibling SpeechRelay origin passes the content policy (it checks origins); the limit itself must stay in words.

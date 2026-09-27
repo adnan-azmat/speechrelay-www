@@ -6,7 +6,7 @@ import type { ROUTES } from "@/lib/routes";
 export const DESCRIPTIONS: Record<(typeof ROUTES)[number], string> = {
   "/": "Turn overlapping speech into a transcript with SpeechRelay. Try the free playground today.",
   "/pricing":
-    "SpeechRelay pricing: the playground is free for up to 2 speakers, and the planned API price is $0.90 USD per audio-hour processed. Prices may change.",
+    "SpeechRelay pricing: the playground is free for up to eight speakers, and the planned API price is $0.90 USD per audio-hour processed. Prices may change.",
   "/privacy":
     "How SpeechRelay handles data: stored service content, account and usage information, service providers and sub-processors, security incidents and contact.",
   "/terms":

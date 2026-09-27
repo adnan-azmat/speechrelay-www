@@ -49,10 +49,6 @@ export default function PricingPage() {
           <p>
             <Link href="/waitlist">Join the API waitlist</Link>
           </p>
-          <aside className={styles.upgrade} aria-labelledby="pricing-upgrade">
-            <h3 id="pricing-upgrade">Planned playground upgrade</h3>
-            <PricingStatements region="upgrade" />
-          </aside>
         </div>
       </section>
     </div>

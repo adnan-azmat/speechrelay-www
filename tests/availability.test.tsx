@@ -6,9 +6,9 @@ import { textOf } from "./helpers/html";
 
 // The homepage used to present target-speaker transcription beside streaming
 // and multi-talker as if all three worked today. Only the free playground is
-// usable, it signs the visitor in, runs with limited availability, and takes
-// recordings of up to two speakers. Pin the distinction so a copy edit cannot
-// quietly drop it (#32).
+// usable, it signs the visitor in, runs with limited availability, and handles
+// up to eight speakers per session, four at a time (HEAT4, #253). Pin the
+// distinction so a copy edit cannot quietly drop it (#32).
 const html = renderToStaticMarkup(<Page />);
 const text = textOf(html);
 const lower = text.toLowerCase();
@@ -43,9 +43,11 @@ describe("home page availability", () => {
   });
 
   it("states the playground speaker limit in words, not digits", () => {
-    expect(feature("Multi-talker transcription")?.availabilityNote).toMatch(
-      /two speakers/i,
-    );
+    const note = feature("Multi-talker transcription")?.availabilityNote ?? "";
+    expect(
+      note.indexOf("up to eight speakers per session, four at a time"),
+    ).toBeGreaterThanOrEqual(0);
+    expect(lower).not.toMatch(/two speakers|\b2 speakers/);
   });
 
   it("marks every feature with an availability, so none reads as open", () => {

@@ -1,12 +1,10 @@
-import { AVAILABILITY } from "./content";
-
 export type PricingBlockKind =
   | "availability"
   | "price"
   | "definition"
   | "caveat";
 
-export type PricingRegion = "available" | "planned" | "upgrade";
+export type PricingRegion = "available" | "planned";
 
 export type PricingBlock = {
   kind: PricingBlockKind;
@@ -30,7 +28,7 @@ export const PRICING: PricingDocument = {
     {
       kind: "availability",
       region: "available",
-      text: "The playground is free and supports up to 2 speakers per recording.",
+      text: "The playground is free and handles up to eight speakers per session, four at a time.",
     },
     {
       kind: "price",
@@ -51,11 +49,6 @@ export const PRICING: PricingDocument = {
       kind: "definition",
       region: "planned",
       text: "An audio-hour is an hour of audio processed. Billing is based on audio processed, not audio submitted.",
-    },
-    {
-      kind: "availability",
-      region: "upgrade",
-      text: `${AVAILABILITY.planned}: 4-speaker sessions are coming to the playground as a paid upgrade. They are ${AVAILABILITY.notOpenYet.toLowerCase()}.`,
     },
     {
       kind: "availability",

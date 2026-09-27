@@ -53,14 +53,11 @@ describe("pricing page", () => {
       '<h2 id="pricing-available">Free playground</h2>',
     );
     expect(sections[0]).toContain("Available now");
-    expect(sections[0]).not.toMatch(/0\.90|4-speaker|waitlist/);
+    expect(sections[0]).not.toMatch(/0\.90|waitlist/);
     expect(sections[1]).toContain('<h2 id="pricing-planned">API access</h2>');
     expect(textOf(sections[1] ?? "")).toContain("Planned — not open yet");
     expect(sections[1]).toContain("$0.90");
     expect(sections[1]).toContain('href="/waitlist"');
-    expect(sections[1]).toContain(
-      '<h3 id="pricing-upgrade">Planned playground upgrade</h3>',
-    );
   });
 
   it("offers one primary playground action with the sign-in and availability conditions", () => {
@@ -87,14 +84,20 @@ describe("pricing page", () => {
     expect(pricingText).toMatch(/not audio submitted/i);
   });
 
-  it("uses the shared availability vocabulary for the playground and upgrade", () => {
+  it("uses the shared availability vocabulary for the playground and the API", () => {
     expect(pricingText).toMatch(/Available now/i);
     expect(pricingText).toMatch(/playground is free/i);
-    expect(pricingText).toMatch(/2 speakers per recording/i);
     expect(pricingText).toMatch(/Planned/i);
-    expect(pricingText).toMatch(/4-speaker sessions are coming/i);
-    expect(pricingText).toMatch(/paid upgrade/i);
     expect(pricingText).toMatch(/Not open yet/i);
+  });
+
+  // The playground runs HEAT4 since 2026-09-27, so the old two-speaker limit
+  // and the four-speaker paid upgrade it promised are both gone (#253).
+  it("states the playground's eight-speaker limit and no upgrade", () => {
+    expect(
+      pricingText.indexOf("up to eight speakers per session, four at a time"),
+    ).toBeGreaterThanOrEqual(0);
+    expect(pricingText).not.toMatch(/2 speakers|4-speaker|paid upgrade/i);
   });
 
   it("states that the API is not open and offers the waitlist", () => {
@@ -109,7 +112,7 @@ describe("pricing page", () => {
 
   it("contains only the permitted numbers", () => {
     const numbers = new Set(pricingText.match(/\d+(?:\.\d+)?/g) ?? []);
-    expect(numbers).toEqual(new Set(["0.90", "2", "4"]));
+    expect(numbers).toEqual(new Set(["0.90", "4"]));
   });
 
   it("does not make a forbidden claim", () => {
