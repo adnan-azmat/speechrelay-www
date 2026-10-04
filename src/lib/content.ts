@@ -30,12 +30,13 @@ export type FooterLink = {
 };
 
 // The free playground is the only surface a visitor can use today. It is
-// sign-in gated and operationally limited, so the homepage states both beside
-// the action rather than sending a visitor there to find out (#32).
+// sign-in gated, English only (DECISIONS 2026-09-25) and operationally
+// limited, so the home and pricing pages state all three beside the action
+// rather than sending a visitor there to find out (#32, #309).
 export const PLAYGROUND_CTA = {
   label: "Try the free playground",
   href: "https://play.speechrelay.online",
-  note: `${AVAILABILITY.requiresSignIn}. The playground has limited availability, so a session may be refused.`,
+  note: `${AVAILABILITY.requiresSignIn}. English speech only. The playground has limited availability, so a session may be refused.`,
 } as const;
 
 export const DOCS_CTA = {

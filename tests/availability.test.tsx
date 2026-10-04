@@ -23,9 +23,13 @@ describe("home page availability", () => {
     expect(lower).toContain("free playground");
   });
 
-  it("states the sign-in and limited availability before sending a visitor there", () => {
+  it("states the sign-in, the language and limited availability before sending a visitor there", () => {
     expect(lower).toContain("sign-in");
     expect(lower).toContain("limited availability");
+    // Speech in another language is not supported (#309); a visitor learns
+    // that beside the action, not after spending a session.
+    expect(PLAYGROUND_CTA.note).toContain("English speech only.");
+    expect(text).toContain(PLAYGROUND_CTA.note);
   });
 
   it("promises no wait, queue or timeframe the playground cannot keep (#139)", () => {
