@@ -358,4 +358,26 @@ describe("the signed-in account actions", () => {
     expect(html).toMatch(/<a class="[^"]+" href="\/out">Sign out<\/a>/);
     expect(html).not.toContain("<form");
   });
+
+  // #303: the playground puts saved recordings beside Dashboard.
+  it("puts the account's own destinations before Dashboard, as account links", () => {
+    const html = renderToStaticMarkup(
+      <AccountSignedIn
+        name="Ada"
+        links={[{ href: "/r", label: "Recordings" }]}
+        dashboardHref="/d"
+        signOutHref="/out"
+      />,
+    );
+    const recordings = html.match(
+      /<a class="([^"]+)" href="\/r">Recordings<\/a>/,
+    );
+    const dashboard = html.match(
+      /<a class="([^"]+)" href="\/d">Dashboard<\/a>/,
+    );
+    expect(recordings?.[1]).toBe(dashboard?.[1]);
+    expect(html.indexOf(recordings![0])).toBeLessThan(
+      html.indexOf(dashboard![0]),
+    );
+  });
 });
