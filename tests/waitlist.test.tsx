@@ -1,4 +1,4 @@
-import { describe, expect, it, vi } from "vitest";
+import { afterEach, describe, expect, it, vi } from "vitest";
 import { renderToStaticMarkup } from "react-dom/server";
 import WaitlistPage from "@/app/waitlist/page";
 import { WAITLIST } from "@/lib/content";
@@ -6,6 +6,7 @@ import {
   humanWait,
   submitWaitlist,
   waitlistFeedback,
+  WAITLIST_DEADLINE_MS,
   WAITLIST_ENDPOINT,
 } from "@/lib/waitlist";
 import { textOf } from "./helpers/html";
@@ -147,6 +148,67 @@ describe("submitWaitlist", () => {
     await expect(submitWaitlist(values, down)).resolves.toEqual({
       kind: "unreachable",
     });
+  });
+});
+
+describe("submitWaitlist under a stalled answer (#293)", () => {
+  afterEach(() => {
+    vi.useRealTimers();
+  });
+
+  // A transport that ignores its abort signal, so only the race can end it.
+  const never = () => new Promise<never>(() => {});
+
+  it("settles a request that never answers as unknown at the deadline, and aborts it", async () => {
+    vi.useFakeTimers();
+    const stalled = vi.fn<typeof fetch>(never);
+
+    let settled: unknown;
+    void submitWaitlist(values, stalled).then((result) => (settled = result));
+    await vi.advanceTimersByTimeAsync(WAITLIST_DEADLINE_MS - 1);
+    expect(settled).toBeUndefined();
+    await vi.advanceTimersByTimeAsync(1);
+
+    expect(settled).toEqual({ kind: "unknown" });
+    expect(stalled.mock.calls[0]![1]?.signal?.aborted).toBe(true);
+  });
+
+  it("settles a refusal whose body never arrives as failed", async () => {
+    vi.useFakeTimers();
+    const refused = new Response(null, { status: 500 });
+    vi.spyOn(refused, "json").mockImplementation(never);
+    const request = vi.fn<typeof fetch>().mockResolvedValue(refused);
+
+    const result = submitWaitlist(values, request);
+    await vi.advanceTimersByTimeAsync(WAITLIST_DEADLINE_MS);
+
+    await expect(result).resolves.toEqual({ kind: "failed" });
+  });
+
+  it("stops at once when the caller aborts, as when the form unmounts", async () => {
+    const caller = new AbortController();
+    const request = vi.fn<typeof fetch>(
+      (_url, init) =>
+        new Promise((_resolve, reject) =>
+          init?.signal?.addEventListener("abort", () =>
+            reject(new DOMException("aborted", "AbortError")),
+          ),
+        ),
+    );
+
+    const result = submitWaitlist(values, request, { signal: caller.signal });
+    caller.abort();
+
+    await expect(result).resolves.toEqual({ kind: "unknown" });
+  });
+
+  it("never reports an unconfirmed answer as a failed signup", () => {
+    const feedback = waitlistFeedback({ kind: "unknown" });
+    expect(feedback.tone).toBe("info");
+    expect(feedback.message).toBe(WAITLIST.unknown);
+    expect(feedback.message).not.toMatch(/fail|went wrong|not recorded/i);
+    expect(feedback.message).toMatch(/may or may not be recorded/);
+    expect(feedback.message).toMatch(/Submitting again is safe/);
   });
 });
 

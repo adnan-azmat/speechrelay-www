@@ -61,6 +61,8 @@ export const WAITLIST = {
   rateLimitedRetry: (wait: string) => `Try again in about ${wait}.`,
   unreachable:
     "Could not reach the server. Check your connection and try again.",
+  unknown:
+    "No answer came back, so your details may or may not be recorded. Submitting again is safe: it updates your details rather than adding a second entry.",
   failed: "Something went wrong. Try again.",
   privacyNote:
     "Your name, email and organization are handled as described in the",

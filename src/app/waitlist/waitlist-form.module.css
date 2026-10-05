@@ -36,3 +36,8 @@
   margin: 0;
   color: var(--color-danger);
 }
+/* An answer that never came is not a failure: the details may be recorded. */
+.info {
+  margin: 0;
+  color: var(--color-info);
+}
