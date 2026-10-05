@@ -11,19 +11,32 @@ import {
 } from "@/lib/legal";
 import { textOf } from "./helpers/html";
 
+// Each document carries the date its own wording last changed: the privacy
+// policy gained the website statistics item on 2026-10-05 (#313).
 const documents = [
-  { path: "/privacy", page: <PrivacyPage />, document: PRIVACY_POLICY },
-  { path: "/terms", page: <TermsPage />, document: TERMS_OF_SERVICE },
+  {
+    path: "/privacy",
+    page: <PrivacyPage />,
+    document: PRIVACY_POLICY,
+    effective: "2026-10-05",
+  },
+  {
+    path: "/terms",
+    page: <TermsPage />,
+    document: TERMS_OF_SERVICE,
+    effective: "2026-09-24",
+  },
   {
     path: "/dpa",
     page: <DataProcessingAddendumPage />,
     document: DATA_PROCESSING_ADDENDUM,
+    effective: "2026-09-24",
   },
 ] as const;
 
-const pages = documents.map(({ path, page, document }) => {
+const pages = documents.map(({ path, page, document, effective }) => {
   const html = renderToStaticMarkup(page);
-  return { path, document, html, text: textOf(html) };
+  return { path, document, effective, html, text: textOf(html) };
 });
 
 function normalize(text: string): string {
@@ -86,7 +99,7 @@ describe("legal pages", () => {
   it("sets the effective date apart from the policy prose", () => {
     for (const page of pages) {
       const title = page.html.indexOf("<h1>");
-      const date = page.html.indexOf("Effective date: 2026-09-24.");
+      const date = page.html.indexOf(`Effective date: ${page.effective}.`);
       const contents = page.html.indexOf('aria-label="Contents"');
       const dateClass = page.html.match(
         /<p class="([^"]+)">Effective date:/,
@@ -192,12 +205,20 @@ describe("legal pages", () => {
     }
   });
 
-  it("states the same effective date, 2026-09-24, in every document", () => {
+  it("states each document's effective date", () => {
     for (const page of pages) {
       expect(page.text, `${page.document.title} effective date`).toContain(
-        "Effective date: 2026-09-24.",
+        `Effective date: ${page.effective}.`,
       );
     }
+  });
+
+  // Owner-approved wording (2026-10-04, #313), published verbatim before
+  // analytics is switched on in any project; a change goes back to the owner.
+  it("states the approved website statistics sentence verbatim", () => {
+    expect(pages[0]!.text).toContain(
+      "Website statistics: when you visit our websites, including the playground and your dashboard, Vercel counts the visit and records the page, the site that linked you, your country, and your browser and device type. It sets no cookies, and these statistics do not identify you. Page addresses that contain a session identifier are shortened before they are recorded.",
+    );
   });
 
   it("describes account information in the privacy policy", () => {

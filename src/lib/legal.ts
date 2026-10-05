@@ -14,7 +14,7 @@ export type LegalDocument = {
 export const PRIVACY_POLICY: LegalDocument = {
   title: "Privacy Policy",
   blocks: [
-    { type: "date", text: "Effective date: 2026-09-24." },
+    { type: "date", text: "Effective date: 2026-10-05." },
     {
       type: "paragraph",
       text: "This policy explains what Speech Relay collects, why, how long we keep it, and how you control it.",
@@ -28,6 +28,7 @@ export const PRIVACY_POLICY: LegalDocument = {
         "Usage records: how many seconds of audio each account and project processed. These contain no audio and no transcript text.",
         "Security records: operational logs and metrics to run and protect the service. To limit abuse we keep a salted hash of the caller's network address for one hour; we do not keep the address itself.",
         "The API waitlist: if you join, your name, email address and, if you give one, your organization. We use them only to contact you when API access opens.",
+        "Website statistics: when you visit our websites, including the playground and your dashboard, Vercel counts the visit and records the page, the site that linked you, your country, and your browser and device type. It sets no cookies, and these statistics do not identify you. Page addresses that contain a session identifier are shortened before they are recorded.",
       ],
     },
     { type: "heading", text: "Stored sessions" },
