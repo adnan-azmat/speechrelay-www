@@ -1,3 +1,5 @@
+import { readdirSync, readFileSync } from "node:fs";
+import { join } from "node:path";
 import { describe, expect, it } from "vitest";
 import { renderToStaticMarkup } from "react-dom/server";
 import Page from "@/app/page";
@@ -77,6 +79,23 @@ describe("content rule: no third parties, no external network calls", () => {
       expect(new URL(url).origin, `page references ${url}`).toMatch(
         SPEECHRELAY_ORIGIN,
       );
+    }
+  });
+
+  // The one allowed exception is cookieless page-view counting from this
+  // origin (owner, 2026-10-04, #313), loaded by the shared site-analytics
+  // module. Any other module that adds a script, or any analytics package,
+  // is a new third party and fails here.
+  it("adds a script at runtime only through the same-origin analytics module", () => {
+    const sources = readdirSync("src", { recursive: true, encoding: "utf8" })
+      .filter((file) => /\.(ts|tsx|mjs|js)$/.test(file))
+      .map((file) => ({ file, text: readFileSync(join("src", file), "utf8") }));
+    for (const { file, text } of sources) {
+      // A package import, not one of this repository's own modules.
+      expect(text, file).not.toMatch(/from\s+["'](?!@\/|\.)[^"']*analytic/);
+      expect(text, file).not.toMatch(/next\/script/);
+      if (file === join("design", "site-analytics.tsx")) continue;
+      expect(text, file).not.toMatch(/createElement\(\s*["']script/);
     }
   });
 });

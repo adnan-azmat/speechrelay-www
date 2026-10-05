@@ -19,7 +19,7 @@ The product lives elsewhere: the inference worker is the private `dicon_serve`
 repository (GitHub `adnan-azmat/speechrelay`), the control plane is
 `speechrelay-control`. Neither is duplicated here. This repository has **no
 database, no auth, no Azure, and no server-side state**, and it makes no network
-calls in either direction.
+calls in either direction, except the same-origin page-view beacon below.
 
 ## Tracking — one queue only
 
@@ -94,9 +94,15 @@ owner-decided figures (the planned price, retention durations) from
 `src/lib/pricing.ts` and `src/lib/legal.ts`, never measurements. Do not weaken
 a test to make copy pass; fix the copy.
 
-**No analytics, no trackers, no third-party scripts, no external network calls
-of any kind.** No `<script src>`, no CDN stylesheets, no third-party fonts, no
-remote images, no `next/font/google`, no `next/script` with an external source.
+**No trackers, no third-party scripts, no external network calls of any kind,
+and no analytics but one.** No `<script src>`, no CDN stylesheets, no
+third-party fonts, no remote images, no `next/font/google`, no `next/script`.
+The one exception is cookieless page-view counting from Vercel Web Analytics
+(owner, 2026-10-04, #313): `src/design/site-analytics.tsx` loads
+`/_vercel/insights/script.js` from this origin, sends page views only, and
+drops query strings and fragments before anything is recorded. No custom
+events, no analytics package, and nothing else may add a script;
+`tests/content-policy.test.tsx` fails if any other module does.
 A self-hosted open-licence typeface committed to the repository and served from
 this origin is allowed (owner, 2026-09-18, `dicon_serve/docs/DECISIONS.md`).
 A page load must not touch anything but the origin that served it. Links to our
@@ -107,8 +113,9 @@ every absolute URL.
 
 1. **The content rule above.** No unmeasured number, no claim word, no
    comparison, no testimonial, ever, in page copy, metadata, or any asset.
-2. **No third-party anything.** No analytics, trackers, external scripts,
-   fonts, images, or network calls of any kind.
+2. **No third-party anything.** No trackers, external scripts, fonts, images,
+   or network calls of any kind, and no analytics beyond the same-origin page
+   views above.
 3. **Every dependency pinned to an exact version, `pnpm-lock.yaml` committed.**
    No `^`/`~` ranges. Never change a lockfile to add the doctor or hygiene
    scripts; they are dependency-free Node builtins.

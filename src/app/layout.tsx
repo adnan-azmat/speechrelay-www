@@ -4,6 +4,7 @@ import { FOOTER_LINKS } from "@/lib/content";
 import { pageMetadata } from "@/lib/page-metadata";
 import { SITE_ORIGIN } from "@/lib/routes";
 import { AccountSignIn, SiteFooter, SiteHeader } from "@/design/site-chrome";
+import { SiteAnalytics } from "@/design/site-analytics";
 import { siteHref } from "@/design/sites";
 import "@/design/tokens.css";
 import "@/design/base.css";
@@ -38,6 +39,7 @@ export default function RootLayout({
         />
         <main id="main">{children}</main>
         <SiteFooter current="www" legalLinks={FOOTER_LINKS} />
+        <SiteAnalytics />
       </body>
     </html>
   );
